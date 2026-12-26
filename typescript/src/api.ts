@@ -59,31 +59,20 @@ export class Api {
   }
 
   /**
-   * Get a project as alf.toml
+   * Get a project as orkant.toml
    *
-   * The project written out as an alf.toml file (TOML text): its services with every setting that isn't the default, their variables, volumes, scheduled commands and domains, and its databases, buckets and computers. Secrets are there by name only. Deploying the file back changes nothing.
+   * The project written out as an orkant.toml file (TOML text): its services with every setting that isn't the default, their variables, volumes, scheduled commands and domains, and its databases, buckets and computers. Secrets are there by name only. Deploying the file back changes nothing.
    *
    * Works with a token.
    */
   getProjectFile(project_id: string, options?: RequestOptions): Promise<string> {
-    return this.transport.request("GET", `/api/v1/projects/${segment(project_id, "project_id")}/alf.toml`, { options });
+    return this.transport.request("GET", `/api/v1/projects/${segment(project_id, "project_id")}/orkant.toml`, { options });
   }
 
   /**
-   * Get a project as alf.toml (its first name)
+   * See what of a project is in orkant.toml
    *
-   * The same as `GET /projects/:project_id/alf.toml`, at the file's first name, smartalfred.toml.
-   *
-   * Works with a token.
-   */
-  getProjectFileOld(project_id: string, options?: RequestOptions): Promise<string> {
-    return this.transport.request("GET", `/api/v1/projects/${segment(project_id, "project_id")}/smartalfred.toml`, { options });
-  }
-
-  /**
-   * See what of a project is in alf.toml
-   *
-   * What the alf.toml last deployed to the project has: its services, databases, buckets and computers (`things`), and each setting it says (`settings`) with the file's value, the project's, whether they differ (`changed`: changed in the dashboard since) and the line that would put the project's value in the file (`toml`). Empty for a project never deployed from one.
+   * What the orkant.toml last deployed to the project has: its services, databases, buckets and computers (`things`), and each setting it says (`settings`) with the file's value, the project's, whether they differ (`changed`: changed in the dashboard since) and the line that would put the project's value in the file (`toml`). Empty for a project never deployed from one.
    *
    * Works with a token.
    */
@@ -485,7 +474,7 @@ export class Api {
   /**
    * What's wrong with a service
    *
-   * Why it's down or slow, as far as Alf knows: its state, a failed newest deploy (with the failure's hint), crashes in the last week, running out of memory, a full or stuck volume, its error rate and slowness over the last hour, slow wakes, domains that don't work, and variable changes waiting for a deploy. Each finding is a problem or a warning, with what to do next. No findings: nothing looks wrong.
+   * Why it's down or slow, as far as Orkant knows: its state, a failed newest deploy (with the failure's hint), crashes in the last week, running out of memory, a full or stuck volume, its error rate and slowness over the last hour, slow wakes, domains that don't work, and variable changes waiting for a deploy. Each finding is a problem or a warning, with what to do next. No findings: nothing looks wrong.
    *
    * Works with a token.
    */
@@ -551,7 +540,7 @@ export class Api {
   /**
    * Start a push
    *
-   * Plans a push and answers with the plan and the address to send the code to (`url`, the push's own key). Nothing is created or deployed until the push is completed. The body is the text of the docker-compose file the code has, or empty for a Dockerfile. With a compose file, every service in it is planned: `build:` ones are built from the pushed code, `image:` ones run that image; services the project already has get the new code (their settings stay), new ones are created. With a Dockerfile, one service is planned. With alf.toml, send both files as JSON (`{ "config": <alf.toml>, "compose": <compose file> }`) or as a form with those fields: the file's services are planned (with their settings, variables and secrets), and the databases, buckets and computers it names that the project hasn't got are made. `asks` lists the secrets it leaves to a person that have no value yet. `conflicts` lists the settings changed in the dashboard since the file last set them, which the file would change back (`file_changed`: the file says something new there too): each stays as the dashboard has it unless the completion names it in `use_file` (or `config_wins` is set). Authorization: a deploy token (`Bearer sat_…`) or a login.
+   * Plans a push and answers with the plan and the address to send the code to (`url`, the push's own key). Nothing is created or deployed until the push is completed. The body is the text of the docker-compose file the code has, or empty for a Dockerfile. With a compose file, every service in it is planned: `build:` ones are built from the pushed code, `image:` ones run that image; services the project already has get the new code (their settings stay), new ones are created. With a Dockerfile, one service is planned. With orkant.toml, send both files as JSON (`{ "config": <orkant.toml>, "compose": <compose file> }`) or as a form with those fields: the file's services are planned (with their settings, variables and secrets), and the databases, buckets and computers it names that the project hasn't got are made. `asks` lists the secrets it leaves to a person that have no value yet. `conflicts` lists the settings changed in the dashboard since the file last set them, which the file would change back (`file_changed`: the file says something new there too): each stays as the dashboard has it unless the completion names it in `use_file` (or `config_wins` is set). Authorization: a deploy token (`Bearer sat_…`) or a login.
    */
   startPush(body: T.StartPushRequest = {}, query?: T.StartPushQuery, options?: RequestOptions): Promise<T.Push> {
     return this.transport.request("POST", `/api/v1/push`, { body, query: { ...query }, options });
@@ -578,7 +567,7 @@ export class Api {
   /**
    * Add a domain
    *
-   * Returns the DNS records to create at the domain's provider (`records`); the certificate follows by itself. With `prevalidate`, TXT records prove the domain and its certificate before its traffic moves: add them, wait for `active`, then switch the CNAME, with nothing unserved in between. A wildcard (`*.customer.com`) is proved with a TXT record (`_alf-challenge.customer.com`); its subdomains are then added one by one with `POST /domains/{id}/subdomains`.
+   * Returns the DNS records to create at the domain's provider (`records`); the certificate follows by itself. With `prevalidate`, TXT records prove the domain and its certificate before its traffic moves: add them, wait for `active`, then switch the CNAME, with nothing unserved in between. A wildcard (`*.customer.com`) is proved with a TXT record (`_orkant-challenge.customer.com`); its subdomains are then added one by one with `POST /domains/{id}/subdomains`.
    *
    * Works with a token that may deploy.
    */
@@ -839,9 +828,9 @@ export class Api {
   }
 
   /**
-   * Deploy an alf.toml from a web address into a project
+   * Deploy an orkant.toml from a web address into a project
    *
-   * As it was looked at: send `commit` (a file in a repository) or `sha256` (any other file) from `source`. It has to still be what's there: when its branch has moved on (a push since) or the file has changed, the answer is 409 with code `changed` and the newest `commit` or `sha256` in `details`, and nothing is deployed; look at it again first. Its code, if anything is built, is downloaded by Alf (at most 1 GB compressed) and stored as a push would. Otherwise like deploying a one-click.
+   * As it was looked at: send `commit` (a file in a repository) or `sha256` (any other file) from `source`. It has to still be what's there: when its branch has moved on (a push since) or the file has changed, the answer is 409 with code `changed` and the newest `commit` or `sha256` in `details`, and nothing is deployed; look at it again first. Its code, if anything is built, is downloaded by Orkant (at most 1 GB compressed) and stored as a push would. Otherwise like deploying a one-click.
    *
    * Works with a token that may deploy.
    */
@@ -872,7 +861,7 @@ export class Api {
   /**
    * Get a version's code back
    *
-   * The code `alf up` (or an agent) sent for the version that runs now, or for `?deployment_id=`: its archives (gzipped tar), oldest first. To put it together, for each one remove its `deleted` paths, then unpack it over what's there. `versions` lists the deployments whose code is kept: the one that runs and the newest three pushes. `alf pull` does all of it.
+   * The code `orkant up` (or an agent) sent for the version that runs now, or for `?deployment_id=`: its archives (gzipped tar), oldest first. To put it together, for each one remove its `deleted` paths, then unpack it over what's there. `versions` lists the deployments whose code is kept: the one that runs and the newest three pushes. `orkant pull` does all of it.
    *
    * Works with a token.
    */
@@ -883,7 +872,7 @@ export class Api {
   /**
    * List a version's files
    *
-   * The files of the code that was sent for the version that runs now, or for `?deployment_id=`, as `alf pull` would leave them: each one's `path`, `size` and `kind` (`file` or `link`, with its `target`), and `exec` for an executable. Up to 5,000 of them; `more` says how many past that.
+   * The files of the code that was sent for the version that runs now, or for `?deployment_id=`, as `orkant pull` would leave them: each one's `path`, `size` and `kind` (`file` or `link`, with its `target`), and `exec` for an executable. Up to 5,000 of them; `more` says how many past that.
    *
    * Works with a token.
    */
@@ -894,7 +883,7 @@ export class Api {
   /**
    * Read one of a version's files
    *
-   * `content` is the file as text (`encoding: utf-8`) or, for anything that isn't text, base64. A link has its `target` instead. A file over 512 KB has an `error` and no content: `alf pull` downloads it.
+   * `content` is the file as text (`encoding: utf-8`) or, for anything that isn't text, base64. A link has its `target` instead. A file over 512 KB has an `error` and no content: `orkant pull` downloads it.
    *
    * Works with a token.
    */
@@ -1002,7 +991,7 @@ export class Api {
   /**
    * Make a copy, or get the one there is
    *
-   * Safe to repeat. The key is yours to choose, such as a user's id: 1 to 128 letters, digits, dots, dashes and underscores. It shows in logs, so not an email address. Nothing runs yet: a copy starts with its first request, which one of the project's services sends to the service's name with the header `Alf-Copy: <key>`. With `always_on: true` it starts at once, never sleeps and comes back when it ends; `false` lets it sleep, and `null` goes by its service. 409 when there are as many as `max_copies` allows, or as many always on as `max_awake`.
+   * Safe to repeat. The key is yours to choose, such as a user's id: 1 to 128 letters, digits, dots, dashes and underscores. It shows in logs, so not an email address. Nothing runs yet: a copy starts with its first request, which one of the project's services sends to the service's name with the header `Orkant-Copy: <key>`. With `always_on: true` it starts at once, never sleeps and comes back when it ends; `false` lets it sleep, and `null` goes by its service. 409 when there are as many as `max_copies` allows, or as many always on as `max_awake`.
    *
    * Works with a token that may deploy.
    */
@@ -1359,7 +1348,7 @@ export class Api {
   /**
    * Make a computer
    *
-   * In the project `project_id` names, or a new project of its own when it is left out. `system`: `claude` (the default) is Debian 12 with Node 22, which the dashboard gives Claude Code and Alf's tools once it runs (`setup` says it is still to do); `debian`, `ubuntu` and `fedora` are the stock systems and nothing else. It runs until it is stopped, so what is left working in it carries on, and it is kept until it is deleted unless `ttl_hours` gives it a time to go.
+   * In the project `project_id` names, or a new project of its own when it is left out. `system`: `claude` (the default) is Debian 12 with Node 22, which the dashboard gives Claude Code and Orkant's tools once it runs (`setup` says it is still to do); `debian`, `ubuntu` and `fedora` are the stock systems and nothing else. It runs until it is stopped, so what is left working in it carries on, and it is kept until it is deleted unless `ttl_hours` gives it a time to go.
    *
    * Works with a token that may deploy.
    */
@@ -1467,7 +1456,7 @@ export class Api {
   /**
    * Share one of a computer's ports, or stop sharing it
    *
-   * A shared port gets an address of its own, `https://{computer's address}--{port}.smartalfred.com`, that goes to that port inside the computer — a server listening only on localhost included. It's for the organization's people only, signed in, unless `public` is true: then anyone with the address can reach it. The same as `computer share 3000` in the computer's terminal. Nothing in the computer is restarted.
+   * A shared port gets an address of its own, `https://{computer's address}--{port}.orkant.dev`, that goes to that port inside the computer — a server listening only on localhost included. It's for the organization's people only, signed in, unless `public` is true: then anyone with the address can reach it. The same as `computer share 3000` in the computer's terminal. Nothing in the computer is restarted.
    *
    * Works with a token that may deploy.
    */

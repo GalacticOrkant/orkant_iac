@@ -10,7 +10,7 @@ from ._transport import UNSET, Transport, Unset
 
 
 class Tools:
-    """Every tool of Alf's MCP server, under the same name and with the same arguments."""
+    """Every tool of Orkant's MCP server, under the same name and with the same arguments."""
 
     def __init__(self, transport: Transport) -> None:
         self._transport = transport
@@ -73,7 +73,7 @@ class Tools:
         deployment_id: str | Unset = UNSET,
         paths: list[str] | Unset = UNSET,
     ) -> Any:
-        """The code that was sent to Alf for a service (alf up, push_code or upload_code): the version that runs now, or deployment_id's. Without paths: which version it is, every file in it (path, size; links with their target) and the versions whose code is kept (the one that runs and the newest three pushes). With paths (up to 50): those files' contents, text as it is and anything else as base64, up to 256 KB a file and 2 MB a call. It's what the builds could see: no .git history, and nothing git ignores (so normally no .env or node_modules). To get all of it onto a machine at once, `alf pull <service>` there downloads it whole. A service run from an image or built from a GitHub repository has none here.
+        """The code that was sent to Orkant for a service (orkant up, push_code or upload_code): the version that runs now, or deployment_id's. Without paths: which version it is, every file in it (path, size; links with their target) and the versions whose code is kept (the one that runs and the newest three pushes). With paths (up to 50): those files' contents, text as it is and anything else as base64, up to 256 KB a file and 2 MB a call. It's what the builds could see: no .git history, and nothing git ignores (so normally no .env or node_modules). To get all of it onto a machine at once, `orkant pull <service>` there downloads it whole. A service run from an image or built from a GitHub repository has none here.
 
         Args:
             deployment_id: A version other than the one that runs now (list_deployments, or versions here)
@@ -216,7 +216,7 @@ class Tools:
         server_id: str | Unset = UNSET,
         container: int | Unset = UNSET,
     ) -> Any:
-        """A service's requests, error rate, response time (p95), wake-ups, data transfer and minutes above 90% of its memory limit (memory_near_minutes) over 1h, 6h, 24h or 7d. Set series to true for the per-bucket values. Requests are those that came in at its public address (and custom domains): calls from other services over the private network and Alf's own health checks (GET health_path every 15 s) aren't counted, though the app may log them. Memory is what the app holds in its container, against its limit (memory_limit_bytes). latest is the newest stretch it was awake, with its time; state says whether it's awake now. With server_id and container (as get_service's instances[].containers list them), one container's alone.
+        """A service's requests, error rate, response time (p95), wake-ups, data transfer and minutes above 90% of its memory limit (memory_near_minutes) over 1h, 6h, 24h or 7d. Set series to true for the per-bucket values. Requests are those that came in at its public address (and custom domains): calls from other services over the private network and Orkant's own health checks (GET health_path every 15 s) aren't counted, though the app may log them. Memory is what the app holds in its container, against its limit (memory_limit_bytes). latest is the newest stretch it was awake, with its time; state says whether it's awake now. With server_id and container (as get_service's instances[].containers list them), one container's alone.
 
         Args:
             container: With server_id: 1 its own container, 2 and up one added under load
@@ -227,7 +227,7 @@ class Tools:
     def list_servers(
         self,
     ) -> Any:
-        """Where the organization's services run or can run: Alf's servers by region, each with whether it takes new services right now and which of the organization's services run there. Services are kept to regions, never to a server: a service's `regions` say where it runs. The machines themselves are run by Alf."""
+        """Where the organization's services run or can run: Orkant's servers by region, each with whether it takes new services right now and which of the organization's services run there. Services are kept to regions, never to a server: a service's `regions` say where it runs. The machines themselves are run by Orkant."""
         _args = {}
         return self._transport.tool("list_servers", _args, read_only=True)
 
@@ -303,7 +303,7 @@ class Tools:
             region_instances: How many instances in each region, e.g. {"Europe": 2, "US": 1}: its regions become these and its instances their sum (at most as many in a region as it has servers). null: spread by themselves
             sleep_after_s: Seconds without requests before it sleeps; 0 never. Default 600 for a public service; a private one always runs unless given one (then calls from inside the project wake it)
             stop_after_s: Seconds asleep before it's stopped for good: then it holds no memory, and the next request starts it again, in seconds instead of about 0.1 s. null: it stays asleep (copies: 7200 unless given)
-            copies: One container for each key (a user, a document) instead of one for everybody, each with its own volume and unable to reach the others. For "every user gets their own". The app's backend makes a copy with PUT /services/{id}/copies/{key} and calls http://name:port with the header Alf-Copy: <key>; the container reads its key in ALF_COPY. Private by default. Needs max_copies and max_awake
+            copies: One container for each key (a user, a document) instead of one for everybody, each with its own volume and unable to reach the others. For "every user gets their own". The app's backend makes a copy with PUT /services/{id}/copies/{key} and calls http://name:port with the header Orkant-Copy: <key>; the container reads its key in ORKANT_COPY. Private by default. Needs max_copies and max_awake
             max_copies: With copies: how many may exist (Hobby 10)
             max_awake: With copies: how many may be awake at once. Awake ones are billed by their size, so this limits the bill
             size: Its size: memory and the cores that come with it, what it may use and what it's billed for each hour it's awake (asleep, its size is free; a volume is billed by its size either way). xs (¼ core, 256 MB, $1.5 a month awake), s (½ core, 512 MB, $3 a month awake), m (1 core, 1 GB, $6 a month awake), l (2 cores, 2 GB, $12 a month awake), xl (4 cores, 4 GB, $24 a month awake), 2xl (8 cores, 8 GB, $48 a month awake), 3xl (16 cores, 16 GB, $96 a month awake), 4xl (32 cores, 32 GB, $192 a month awake), 5xl (32 cores, 64 GB, $384 a month awake). Hobby runs up to 2xl, Business up to 5xl. Default s. Changed live, with no restart; too small shows as restarts (out of memory). A size the servers it runs on can't hold is refused, and it keeps the size it had
@@ -318,7 +318,7 @@ class Tools:
             stop_grace_s: Seconds its app gets to shut down (SIGTERM, then SIGKILL) when stopped or replaced; null: 20
             ready_timeout_s: Seconds a new version gets to become ready before its deploy fails; null: 180
             kind: Default container. site: a static site, its site_dir served from the edge (HTML, CSS, JS, images), never run, never asleep; public, no volumes
-            site_dir: For a site: the absolute folder in the image that holds it, like /usr/share/nginx/html or /app/dist; null: the image's LABEL smartalfred.static says
+            site_dir: For a site: the absolute folder in the image that holds it, like /usr/share/nginx/html or /app/dist; null: the image's LABEL orkant.static says
             site_spa: For a site: paths that aren't files get index.html (single-page apps)
         """
         _args = {"project_id": project_id, "name": name, "source": source, "image": image, "dockerfile": dockerfile, "build_context": build_context, "port": port, "public": public, "env": env, "secrets": secrets, "command": command, "entrypoint": entrypoint, "release_command": release_command, "volumes": volumes, "instances": instances, "regions": regions, "region_instances": region_instances, "sleep_after_s": sleep_after_s, "always_on": always_on, "stop_after_s": stop_after_s, "copies": copies, "max_copies": max_copies, "max_awake": max_awake, "size": size, "max_replicas": max_replicas, "min_replicas": min_replicas, "target_rps": target_rps, "health_path": health_path, "zero_downtime": zero_downtime, "private_access": private_access, "restart_policy": restart_policy, "restart_max_retries": restart_max_retries, "stop_grace_s": stop_grace_s, "ready_timeout_s": ready_timeout_s, "kind": kind, "site_dir": site_dir, "site_spa": site_spa}
@@ -486,7 +486,7 @@ class Tools:
             stop_grace_s: Seconds its app gets to shut down (SIGTERM, then SIGKILL) when stopped or replaced; null: 20
             ready_timeout_s: Seconds a new version gets to become ready before its deploy fails; null: 180
             kind: Default container. site: a static site, its site_dir served from the edge (HTML, CSS, JS, images), never run, never asleep; public, no volumes
-            site_dir: For a site: the absolute folder in the image that holds it, like /usr/share/nginx/html or /app/dist; null: the image's LABEL smartalfred.static says
+            site_dir: For a site: the absolute folder in the image that holds it, like /usr/share/nginx/html or /app/dist; null: the image's LABEL orkant.static says
             site_spa: For a site: paths that aren't files get index.html (single-page apps)
         """
         _args = {"service_id": service_id, "name": name, "image": image, "dockerfile": dockerfile, "build_context": build_context, "port": port, "public": public, "command": command, "entrypoint": entrypoint, "release_command": release_command, "instances": instances, "regions": regions, "region_instances": region_instances, "sleep_after_s": sleep_after_s, "always_on": always_on, "stop_after_s": stop_after_s, "copies": copies, "max_copies": max_copies, "max_awake": max_awake, "size": size, "max_replicas": max_replicas, "min_replicas": min_replicas, "target_rps": target_rps, "health_path": health_path, "zero_downtime": zero_downtime, "build_target": build_target, "private_access": private_access, "restart_policy": restart_policy, "restart_max_retries": restart_max_retries, "stop_grace_s": stop_grace_s, "ready_timeout_s": ready_timeout_s, "kind": kind, "site_dir": site_dir, "site_spa": site_spa}
@@ -603,7 +603,7 @@ class Tools:
         keep_staged: bool | Unset = UNSET,
         candidate: bool | Unset = UNSET,
     ) -> Any:
-        """Deploys the agent's working directory to a project, creating what's missing: returns a one-time link and a shell command to run in the directory. With an alf.toml in the directory (the project as a file: get_project_file gives one for a project, the docs at /docs/alf-toml say what it holds), the command deploys the services it lists with the settings it gives them, and makes the databases, buckets and computers it names; settings it doesn't name stay, nothing is deleted, and secrets are never in it ("generate" or "ask"). Without one it looks for a docker-compose file (docker-compose.yml, compose.yaml, …) and deploys every service in it (build: ones are built from the code, image: ones are pulled, ports: make them public, volumes and environment come along); without that, a Dockerfile, deployed as one service (add --service <name> to the command to name it; the directory's name otherwise). Services that exist already get the new code; their settings stay as they are unless alf.toml says them. A setting changed in the dashboard since the file last set it is not put back, unless the file's value is new too: the plan says so ("changed in the dashboard"); tell the user, and add --config-wins only if they want the file's value back. The command prints the plan, uploads the code, waits and prints how each deployment went. Other options to add to the command: --compose <path>, --profile <names> (the compose file's profiles to deploy, comma-separated; services in other profiles are left out), --dockerfile <path>, --context <dir>, --no-config, --group <name>.
+        """Deploys the agent's working directory to a project, creating what's missing: returns a one-time link and a shell command to run in the directory. With an orkant.toml in the directory (the project as a file: get_project_file gives one for a project, the docs at /docs/orkant-toml say what it holds), the command deploys the services it lists with the settings it gives them, and makes the databases, buckets and computers it names; settings it doesn't name stay, nothing is deleted, and secrets are never in it ("generate" or "ask"). Without one it looks for a docker-compose file (docker-compose.yml, compose.yaml, …) and deploys every service in it (build: ones are built from the code, image: ones are pulled, ports: make them public, volumes and environment come along); without that, a Dockerfile, deployed as one service (add --service <name> to the command to name it; the directory's name otherwise). Services that exist already get the new code; their settings stay as they are unless orkant.toml says them. A setting changed in the dashboard since the file last set it is not put back, unless the file's value is new too: the plan says so ("changed in the dashboard"); tell the user, and add --config-wins only if they want the file's value back. The command prints the plan, uploads the code, waits and prints how each deployment went. Other options to add to the command: --compose <path>, --profile <names> (the compose file's profiles to deploy, comma-separated; services in other profiles are left out), --dockerfile <path>, --context <dir>, --no-config, --group <name>.
 
         Args:
             project_id: A project's id: its production. Or an environment_id, to work in that environment of a project instead
@@ -618,7 +618,7 @@ class Tools:
         *,
         project_id: str,
     ) -> Any:
-        """A project written out as alf.toml: its services with every setting that isn't the default, their variables, volumes, scheduled commands and domains, and its databases, buckets and computers; secrets by name only. Save it in the code's directory as alf.toml, change it, and push_code deploys it (deploying it back unchanged changes nothing).
+        """A project written out as orkant.toml: its services with every setting that isn't the default, their variables, volumes, scheduled commands and domains, and its databases, buckets and computers; secrets by name only. Save it in the code's directory as orkant.toml, change it, and push_code deploys it (deploying it back unchanged changes nothing).
 
         Args:
             project_id: A project's id: its production. Or an environment_id, to work in that environment of a project instead
@@ -859,12 +859,12 @@ class Tools:
         variables: dict[str, str] | Unset = UNSET,
         keep_computers: bool | Unset = UNSET,
     ) -> Any:
-        """Deploys a one-click deploy (see list_templates) into a project: all its services, databases, buckets and computers, as one group, with passwords and keys generated. Or, with url instead of template, an alf.toml at a web address (a deploy button's: a file in a GitHub, GitLab, Gitea or Bitbucket repository is deployed at the latest commit of its branch, with the repository as its code). Returns the services (follow their deployments with wait_for_deployment), what to do after (how to log in), and the generated values once: you can't read them again (an admin can, under the group's Instructions in the dashboard).
+        """Deploys a one-click deploy (see list_templates) into a project: all its services, databases, buckets and computers, as one group, with passwords and keys generated. Or, with url instead of template, an orkant.toml at a web address (a deploy button's: a file in a GitHub, GitLab, Gitea or Bitbucket repository is deployed at the latest commit of its branch, with the repository as its code). Returns the services (follow their deployments with wait_for_deployment), what to do after (how to log in), and the generated values once: you can't read them again (an admin can, under the group's Instructions in the dashboard).
 
         Args:
             project_id: A project's id: its production. Or an environment_id, to work in that environment of a project instead
             template: The slug from list_templates, e.g. umami (an organization's own: tpl_…)
-            url: Instead of template: the https address of an alf.toml, its folder or its repository
+            url: Instead of template: the https address of an orkant.toml, its folder or its repository
             variables: Values for the template's variables that aren't generated
             keep_computers: Keep the computers it makes until somebody deletes them, instead of for as long as its file says
         """
@@ -1101,7 +1101,7 @@ class Tools:
         key: str,
         always_on: bool | None | Unset = UNSET,
     ) -> Any:
-        """Makes the copy for a key, or returns the one there is. Nothing runs, and nothing is billed, until it's first called (Alf-Copy header) or started (start_copy), unless always_on. An app makes its own copies with PUT /services/{service_id}/copies/{key} and an API token; use this to try one out.
+        """Makes the copy for a key, or returns the one there is. Nothing runs, and nothing is billed, until it's first called (Orkant-Copy header) or started (start_copy), unless always_on. An app makes its own copies with PUT /services/{service_id}/copies/{key} and an API token; use this to try one out.
 
         Args:
             key: The copy's key, like a user's id: letters, digits, dots, dashes and underscores
@@ -1227,7 +1227,7 @@ class Tools:
         *,
         domain_id: str,
     ) -> Any:
-        """Takes a custom domain off a service: it stops answering there (its own Alf address stays). Only for tokens that may delete. Domain ids are in get_service."""
+        """Takes a custom domain off a service: it stops answering there (its own Orkant address stays). Only for tokens that may delete. Domain ids are in get_service."""
         _args = {"domain_id": domain_id}
         return self._transport.tool("remove_domain", _args)
 
@@ -1304,10 +1304,10 @@ class Tools:
         *,
         url: str,
     ) -> Any:
-        """Environments, candidates (--next) and computers' shared ports open only to their team, and so does any project or service set to access team. To request one of those addresses yourself (curl, a test), send the header this returns: x-alf-access with a token for that one address, for 12 hours, as the person whose token you use. Nothing needs it for a public address. The app never sees the header.
+        """Environments, candidates (--next) and computers' shared ports open only to their team, and so does any project or service set to access team. To request one of those addresses yourself (curl, a test), send the header this returns: x-orkant-access with a token for that one address, for 12 hours, as the person whose token you use. Nothing needs it for a public address. The app never sees the header.
 
         Args:
-            url: The app's address, like https://web-shop-pr-12-acme.smartalfred.com
+            url: The app's address, like https://web-shop-pr-12-acme.orkant.dev
         """
         _args = {"url": url}
         return self._transport.tool("app_access_header", _args, read_only=True)
@@ -1473,7 +1473,7 @@ class Tools:
     def get_error_page(
         self,
     ) -> Any:
-        """The HTML visitors get instead of Alf's page when one of the organization's apps can't answer (html is null when it has none), the fields that are filled in wherever they appear in it as {{name}}, and how large it may be."""
+        """The HTML visitors get instead of Orkant's page when one of the organization's apps can't answer (html is null when it has none), the fields that are filled in wherever they appear in it as {{name}}, and how large it may be."""
         _args = {}
         return self._transport.tool("get_error_page", _args, read_only=True)
 
@@ -1493,7 +1493,7 @@ class Tools:
     def remove_error_page(
         self,
     ) -> Any:
-        """Takes the organization's own error page away: visitors get Alf's pages again. The HTML isn't kept: get_error_page first if it might be wanted back."""
+        """Takes the organization's own error page away: visitors get Orkant's pages again. The HTML isn't kept: get_error_page first if it might be wanted back."""
         _args = {}
         return self._transport.tool("remove_error_page", _args)
 

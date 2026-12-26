@@ -1,7 +1,7 @@
-export interface AlfOptions {
-  /** A token (`sat_…`) from Settings → Tokens. Default: the ALF_TOKEN environment variable. */
+export interface OrkantOptions {
+  /** A token (`sat_…`) from Settings → Tokens. Default: the ORKANT_TOKEN environment variable. */
   token?: string;
-  /** Default: the ALF_API_URL environment variable, or https://api.runalf.com. */
+  /** Default: the ORKANT_API_URL environment variable, or https://api.orkant.com. */
   baseUrl?: string;
   /** How long one request may take, in milliseconds. Default 120000. */
   timeoutMs?: number;
@@ -18,8 +18,8 @@ export interface RequestOptions {
 }
 
 /** Anything the API or a tool refused, with the API's own words. */
-export class AlfError extends Error {
-  override name = "AlfError";
+export class OrkantError extends Error {
+  override name = "OrkantError";
   /** The HTTP status, or null when a tool refused (tools say why in words only). */
   readonly status: number | null;
   /** What went wrong, for a program: `not_found`, `validation_error`, `tool_error`, … */
@@ -50,11 +50,11 @@ export class Transport {
   private readonly fetch: typeof fetch;
   private rpcId = 0;
 
-  constructor(options: AlfOptions = {}) {
-    const token = options.token ?? env("ALF_TOKEN");
-    if (!token) throw new AlfError("No token: pass { token } or set ALF_TOKEN", { code: "no_token" });
+  constructor(options: OrkantOptions = {}) {
+    const token = options.token ?? env("ORKANT_TOKEN");
+    if (!token) throw new OrkantError("No token: pass { token } or set ORKANT_TOKEN", { code: "no_token" });
     this.token = token;
-    this.baseUrl = (options.baseUrl ?? env("ALF_API_URL") ?? "https://api.runalf.com").replace(/\/+$/, "");
+    this.baseUrl = (options.baseUrl ?? env("ORKANT_API_URL") ?? "https://api.orkant.com").replace(/\/+$/, "");
     this.timeoutMs = options.timeoutMs ?? 120_000;
     this.maxRetries = options.maxRetries ?? 2;
     this.fetch = options.fetch ?? ((...a) => globalThis.fetch(...a));
@@ -79,9 +79,9 @@ export class Transport {
       error?: { code: number; message: string };
       result?: { isError?: boolean; content: { type: string; text?: string }[] };
     };
-    if (answer.error) throw new AlfError(answer.error.message, { code: "mcp_error", details: answer.error });
+    if (answer.error) throw new OrkantError(answer.error.message, { code: "mcp_error", details: answer.error });
     const text = (answer.result?.content ?? []).map((c) => c.text ?? "").join("");
-    if (answer.result?.isError) throw new AlfError(text, { code: "tool_error" });
+    if (answer.result?.isError) throw new OrkantError(text, { code: "tool_error" });
     if (how.text) return text as R;
     try {
       return JSON.parse(text) as R;
@@ -116,7 +116,7 @@ export class Transport {
           continue;
         }
         const late = timeout.aborted;
-        throw new AlfError(late ? `${method} ${url.pathname} took too long (over ${(options.timeoutMs ?? this.timeoutMs) / 1000} s)` : `Couldn't reach ${url.origin}: ${reason(err)}`, { code: late ? "timeout" : "connection_error", details: err });
+        throw new OrkantError(late ? `${method} ${url.pathname} took too long (over ${(options.timeoutMs ?? this.timeoutMs) / 1000} s)` : `Couldn't reach ${url.origin}: ${reason(err)}`, { code: late ? "timeout" : "connection_error", details: err });
       }
       if (res.ok) return res;
       const again = res.status === 429 || (safe && [502, 503, 504].includes(res.status));
@@ -134,7 +134,7 @@ export class Transport {
 /** An id as part of a path. An empty one, or "..", would make it another endpoint's path; one with
  *  a space in it is some other argument in the wrong place. */
 export function segment(value: string, name: string): string {
-  if (typeof value !== "string" || !value || value === "." || value === ".." || /\s/.test(value)) throw new AlfError(`${name} isn't an id: ${JSON.stringify(value) ?? "undefined"}`, { code: "invalid_argument" });
+  if (typeof value !== "string" || !value || value === "." || value === ".." || /\s/.test(value)) throw new OrkantError(`${name} isn't an id: ${JSON.stringify(value) ?? "undefined"}`, { code: "invalid_argument" });
   return encodeURIComponent(value);
 }
 
@@ -154,15 +154,15 @@ function wrongFields(details: unknown): string {
   return lines.map((l) => `\n  ${l}`).join("");
 }
 
-async function refused(res: Response): Promise<AlfError> {
+async function refused(res: Response): Promise<OrkantError> {
   const text = await res.text();
   try {
     const { error } = JSON.parse(text) as { error: { code?: string | number; message: string; details?: unknown } };
-    if (error?.message) return new AlfError(error.message + wrongFields(error.details), { status: res.status, code: typeof error.code === "string" ? error.code : `http_${res.status}`, details: error.details });
+    if (error?.message) return new OrkantError(error.message + wrongFields(error.details), { status: res.status, code: typeof error.code === "string" ? error.code : `http_${res.status}`, details: error.details });
   } catch {
     // Not the API's own answer: a gateway's page, say.
   }
-  return new AlfError(`The API answered ${res.status}${res.statusText && ` ${res.statusText}`}, without saying why`, { status: res.status, code: `http_${res.status}`, details: text });
+  return new OrkantError(`The API answered ${res.status}${res.statusText && ` ${res.statusText}`}, without saying why`, { status: res.status, code: `http_${res.status}`, details: text });
 }
 
 function pause(attempt: number, retryAfter?: string | null): Promise<void> {

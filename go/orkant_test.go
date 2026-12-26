@@ -1,4 +1,4 @@
-package alf_test
+package orkant_test
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	alf "github.com/SmartAlfred/iac/go"
+	orkant "github.com/SmartAlfred/iac/go"
 )
 
 type sent struct{ method, uri, body, auth string }
@@ -29,7 +29,7 @@ func (f transport) RoundTrip(r *http.Request) (*http.Response, error) { return f
 
 // client is a client whose requests are kept and answered with replies, in order (the last one
 // again and again).
-func client(t *testing.T, replies ...reply) (*alf.Client, *[]sent) {
+func client(t *testing.T, replies ...reply) (*orkant.Client, *[]sent) {
 	t.Helper()
 	got := &[]sent{}
 	answer := func(r *http.Request) (*http.Response, error) {
@@ -51,7 +51,7 @@ func client(t *testing.T, replies ...reply) (*alf.Client, *[]sent) {
 		}
 		return &http.Response{StatusCode: next.status, Header: header, Body: io.NopCloser(strings.NewReader(next.body)), Request: r}, nil
 	}
-	c, err := alf.New(alf.WithToken("sat_test"), alf.WithBaseURL("https://api.test/"), alf.WithHTTPClient(&http.Client{Transport: transport(answer)}))
+	c, err := orkant.New(orkant.WithToken("sat_test"), orkant.WithBaseURL("https://api.test/"), orkant.WithHTTPClient(&http.Client{Transport: transport(answer)}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,9 +79,9 @@ func equal[T comparable](t *testing.T, got, want T) {
 	}
 }
 
-func refusal(t *testing.T, err error, code string) *alf.Error {
+func refusal(t *testing.T, err error, code string) *orkant.Error {
 	t.Helper()
-	var e *alf.Error
+	var e *orkant.Error
 	if !errors.As(err, &e) || e.Code != code {
 		t.Fatalf("got %#v, want the code %s", err, code)
 	}
@@ -112,7 +112,7 @@ func TestEveryEndpointAndToolHasAMethod(t *testing.T) {
 	read("openapi.json", &spec)
 	var tools []struct{ Name string }
 	read("tools.json", &tools)
-	have := methods(&alf.Client{})
+	have := methods(&orkant.Client{})
 	for _, item := range spec.Paths {
 		for _, op := range item {
 			if op.OperationID != "" && !have[flat(op.OperationID)] {
@@ -120,7 +120,7 @@ func TestEveryEndpointAndToolHasAMethod(t *testing.T) {
 			}
 		}
 	}
-	have = methods(&alf.Tools{})
+	have = methods(&orkant.Tools{})
 	for _, tool := range tools {
 		if !have[flat(tool.Name)] {
 			t.Error("no method for the tool", tool.Name)
@@ -130,7 +130,7 @@ func TestEveryEndpointAndToolHasAMethod(t *testing.T) {
 
 func TestEndpoint(t *testing.T) {
 	c, got := client(t, ok(`{"id":"svc_1","name":"web","url":null,"private_access":["api"]}`))
-	s, err := c.CreateService(ctx, "prj/1", alf.CreateServiceRequest{Name: "web", Image: alf.Set("nginx"), Port: alf.Null[int](), Env: map[string]string{}})
+	s, err := c.CreateService(ctx, "prj/1", orkant.CreateServiceRequest{Name: "web", Image: orkant.Set("nginx"), Port: orkant.Null[int](), Env: map[string]string{}})
 	must(t, err)
 	equal(t, s.ID, "svc_1")
 	equal(t, s.URL, nil)
@@ -138,33 +138,33 @@ func TestEndpoint(t *testing.T) {
 	// Null is sent; what's left out isn't; an empty map is.
 	equal(t, (*got)[0], sent{"POST", "/api/v1/projects/prj%2F1/services", `{"name":"web","image":"nginx","port":null,"env":{}}`, "Bearer sat_test"})
 
-	_, err = c.SearchServiceLogs(ctx, "svc_1", &alf.SearchServiceLogsQuery{From: alf.Set("2026-01-01T00:00:00Z"), Errors: alf.Set(true), Limit: alf.Set(5)})
+	_, err = c.SearchServiceLogs(ctx, "svc_1", &orkant.SearchServiceLogsQuery{From: orkant.Set("2026-01-01T00:00:00Z"), Errors: orkant.Set(true), Limit: orkant.Set(5)})
 	must(t, err)
 	equal(t, (*got)[1].uri, "/api/v1/services/svc_1/logs/search?errors=true&from=2026-01-01T00%3A00%3A00Z&limit=5")
 	_, err = c.ListCopies(ctx, "svc_1", nil)
 	must(t, err)
 	equal(t, (*got)[2].uri, "/api/v1/services/svc_1/copies")
-	_, err = c.PutCopy(ctx, "svc_1", "anna", alf.PutCopyRequest{})
+	_, err = c.PutCopy(ctx, "svc_1", "anna", orkant.PutCopyRequest{})
 	must(t, err)
 	equal(t, (*got)[3].body, "{}")
-	_, err = c.OpenCopyIPPort(ctx, "svc_1", "anna", alf.OpenCopyIPPortRequest{Port: 25, Allow: []string{"anywhere"}})
+	_, err = c.OpenCopyIPPort(ctx, "svc_1", "anna", orkant.OpenCopyIPPortRequest{Port: 25, Allow: []string{"anywhere"}})
 	must(t, err)
 	equal(t, (*got)[4], sent{"POST", "/api/v1/services/svc_1/copies/anna/ip/ports", `{"port":25,"allow":["anywhere"]}`, "Bearer sat_test"})
 }
 
 func TestValuesOfSeveralKinds(t *testing.T) {
-	for want, v := range map[string]alf.UpdateServiceRequest{
+	for want, v := range map[string]orkant.UpdateServiceRequest{
 		`{}`:                                   {},
-		`{"command":"npm start"}`:              {Command: alf.CommandLine("npm start")},
-		`{"command":["npm","start"]}`:          {Command: alf.CommandArgs("npm", "start")},
-		`{"command":null}`:                     {Command: alf.CommandNone},
-		`{"private_access":"none"}`:            {PrivateAccess: alf.AccessNone},
-		`{"private_access":["api","group:w"]}`: {PrivateAccess: alf.AccessOnly("api", "group:w")},
-		`{"private_access":[]}`:                {PrivateAccess: alf.AccessOnly()},
-		`{"copies":null}`:                      {Copies: alf.Null[string]()},
-		`{"copies":"by_key"}`:                  {Copies: alf.Set("by_key")},
-		`{"entrypoint":["sh"]}`:                {Entrypoint: alf.CommandArgs("sh")},
-		`{"always_on":false}`:                  {AlwaysOn: alf.Set(false)},
+		`{"command":"npm start"}`:              {Command: orkant.CommandLine("npm start")},
+		`{"command":["npm","start"]}`:          {Command: orkant.CommandArgs("npm", "start")},
+		`{"command":null}`:                     {Command: orkant.CommandNone},
+		`{"private_access":"none"}`:            {PrivateAccess: orkant.AccessNone},
+		`{"private_access":["api","group:w"]}`: {PrivateAccess: orkant.AccessOnly("api", "group:w")},
+		`{"private_access":[]}`:                {PrivateAccess: orkant.AccessOnly()},
+		`{"copies":null}`:                      {Copies: orkant.Null[string]()},
+		`{"copies":"by_key"}`:                  {Copies: orkant.Set("by_key")},
+		`{"entrypoint":["sh"]}`:                {Entrypoint: orkant.CommandArgs("sh")},
+		`{"always_on":false}`:                  {AlwaysOn: orkant.Set(false)},
 	} {
 		got, err := json.Marshal(v)
 		must(t, err)
@@ -183,14 +183,14 @@ func TestAnIDThatWouldMakeAnotherPathIsRefused(t *testing.T) {
 
 func TestTool(t *testing.T) {
 	c, got := client(t, tool(`{"id":"prj_1"}`, false), tool(`{"level":"info"}`, false), tool("Service not found", true))
-	made, err := c.Tools.CreateProject(ctx, alf.CreateProjectInput{Name: "shop"})
+	made, err := c.Tools.CreateProject(ctx, orkant.CreateProjectInput{Name: "shop"})
 	must(t, err)
 	var p struct{ ID string }
 	must(t, made.Decode(&p))
 	equal(t, p.ID, "prj_1")
 	equal(t, (*got)[0].uri, "/mcp")
 	equal(t, (*got)[0].body, `{"id":1,"jsonrpc":"2.0","method":"tools/call","params":{"arguments":{"name":"shop"},"name":"create_project"}}`)
-	logs, err := c.Tools.GetLogs(ctx, alf.GetLogsInput{ServiceID: "svc_1"})
+	logs, err := c.Tools.GetLogs(ctx, orkant.GetLogsInput{ServiceID: "svc_1"})
 	must(t, err)
 	equal(t, logs, `{"level":"info"}`)
 	_, err = c.Tools.Whoami(ctx)
@@ -222,7 +222,7 @@ func TestErrorsSayWhatTheAPISaid(t *testing.T) {
 
 func TestAnUnexpectedAnswerStillComesAlong(t *testing.T) {
 	c, _ := client(t, ok(`{"id":"prj_1","name":7}`))
-	p, err := c.CreateProject(ctx, "org_1", alf.CreateProjectRequest{})
+	p, err := c.CreateProject(ctx, "org_1", orkant.CreateProjectRequest{})
 	refusal(t, err, "unexpected_answer")
 	equal(t, p.ID, "prj_1")
 }
@@ -235,18 +235,18 @@ func TestTryingAgain(t *testing.T) {
 	equal(t, p.ID, "p")
 
 	c, got := client(t, reply{503, `{}`, now})
-	_, err = c.DeployService(ctx, "s", alf.DeployServiceRequest{})
+	_, err = c.DeployService(ctx, "s", orkant.DeployServiceRequest{})
 	refusal(t, err, "http_503")
 	equal(t, len(*got), 1)
 
 	c, got = client(t, reply{429, `{}`, now}, ok(`{"id":"d"}`))
-	_, err = c.DeployService(ctx, "s", alf.DeployServiceRequest{})
+	_, err = c.DeployService(ctx, "s", orkant.DeployServiceRequest{})
 	must(t, err)
 	equal(t, len(*got), 2)
 	equal(t, (*got)[1].body, "{}")
 
 	c, got = client(t, reply{})
-	_, err = c.Tools.Deploy(ctx, alf.DeployInput{})
+	_, err = c.Tools.Deploy(ctx, orkant.DeployInput{})
 	refusal(t, err, "connection_error")
 	equal(t, len(*got), 1)
 }
@@ -276,7 +276,7 @@ func TestWaitForDeployment(t *testing.T) {
 
 	c, _ = client(t, tool(`{"id":"dep_1","status":"failed","done":true,"log_tail":"boom"}`, false))
 	_, err = c.WaitForDeployment(ctx, "dep_1")
-	var failed *alf.DeploymentFailedError
+	var failed *orkant.DeploymentFailedError
 	if !errors.As(err, &failed) || !strings.Contains(err.Error(), "boom") {
 		t.Fatal(err)
 	}
@@ -290,7 +290,7 @@ func TestWaitForDeployment(t *testing.T) {
 }
 
 func TestNoToken(t *testing.T) {
-	t.Setenv("ALF_TOKEN", "")
-	_, err := alf.New()
+	t.Setenv("ORKANT_TOKEN", "")
+	_, err := orkant.New()
 	refusal(t, err, "no_token")
 }

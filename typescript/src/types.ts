@@ -4,7 +4,7 @@ export interface ActivityItem {
   id: string;
   at: string;
   kind: "change" | "failed" | "live" | "deploy";
-  /** A person's name or an agent token's name; null when Alf did it on its own. */
+  /** A person's name or an agent token's name; null when Orkant did it on its own. */
   who: string | null;
   by_agent: boolean;
   /** For a change: the route a person used ("PATCH /services/:service_id") or an agent's tool ("set_variables"). */
@@ -36,7 +36,7 @@ export interface AddSubdomainResult {
   record: {
     type: string;
     name: string;
-    value: "domains.smartalfred.com";
+    value: string;
   };
   records: DnsRecord[];
   apex: boolean;
@@ -56,7 +56,7 @@ export interface AddSubdomainResult {
   wildcard: boolean;
   /** A subdomain of a wildcard: the wildcard's id. */
   parent_id: string | null;
-  /** A short name under Alf's own domain, from when one could be picked: there are no records to create. */
+  /** A short name under Orkant's own domain, from when one could be picked: there are no records to create. */
   short: boolean;
 }
 
@@ -224,7 +224,7 @@ export interface Computer {
   /** What the machine is, in words. */
   system_name: string;
   image: string;
-  /** 'claude': Claude Code is still to be installed in it and connected (`alf computer setup`). */
+  /** 'claude': Claude Code is still to be installed in it and connected (`orkant computer setup`). */
   setup: "claude" | null;
   state: string;
   stopped: boolean;
@@ -245,7 +245,7 @@ export interface Computer {
   ports: ComputerPort[];
   /** Every port something listens on is shared, without asking. */
   share_ports: boolean;
-  /** An agent in it has been given Alf's tools: its token is one of the computer's secrets. */
+  /** An agent in it has been given Orkant's tools: its token is one of the computer's secrets. */
   tools_connected: boolean;
   /** How the machine in it is, as its server last said (server/internal/box/machine.go): its own user (dev, once it can use sudo), its SSH server, Docker, and its startup commands. null: not said yet — or, on a computer started before this existed, not until it is restarted once. */
   machine: MachineState | null;
@@ -253,7 +253,7 @@ export interface Computer {
   machines: boolean;
   /** What it starts when it starts. */
   startup: StartupCommand[];
-  /** Its install (alf.toml `install`), run once the first time it starts, and how that went; null: it has none. Its output is in its logs, each line starting [install]. */
+  /** Its install (orkant.toml `install`), run once the first time it starts, and how that went; null: it has none. Its output is in its logs, each line starting [install]. */
   install: {
     state: "failed" | "done" | "installing";
     exit_code: number | null;
@@ -752,7 +752,7 @@ export interface Domain {
   record: {
     type: string;
     name: string;
-    value: "domains.smartalfred.com";
+    value: string;
   };
   records: DnsRecord[];
   apex: boolean;
@@ -772,7 +772,7 @@ export interface Domain {
   wildcard: boolean;
   /** A subdomain of a wildcard: the wildcard's id. */
   parent_id: string | null;
-  /** A short name under Alf's own domain, from when one could be picked: there are no records to create. */
+  /** A short name under Orkant's own domain, from when one could be picked: there are no records to create. */
   short: boolean;
 }
 
@@ -1482,7 +1482,7 @@ export interface OwnTemplate {
     organization_id: string;
     name: string;
   };
-  /** Alf's own: the catalog organization's. */
+  /** Orkant's own: the catalog organization's. */
   official: boolean;
   visibility: "public" | "private";
   verified: boolean;
@@ -1566,7 +1566,7 @@ export interface ProjectFileSetting {
   key: string;
   label: string;
   dashboard: string;
-  /** Where alf.toml says it, and the dashboard's value as the file writes it ("" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes. */
+  /** Where orkant.toml says it, and the dashboard's value as the file writes it ("" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes. */
   toml: {
     table: string;
     key: string;
@@ -1578,7 +1578,7 @@ export interface ProjectFileThing {
   kind: "computer" | "service" | "database" | "bucket";
   /** Its address part (a bucket's name). */
   name: string;
-  /** The file's name, like alf.toml. */
+  /** The file's name, like orkant.toml. */
   file_name: string;
 }
 
@@ -1721,13 +1721,13 @@ export interface Push {
     text: string;
     details?: string[];
   }>;
-  /** Secrets alf.toml leaves to a person ("ask") that have no value yet: they may come with the completion ({ secrets: { service: { NAME: value } } }). */
+  /** Secrets orkant.toml leaves to a person ("ask") that have no value yet: they may come with the completion ({ secrets: { service: { NAME: value } } }). */
   asks: Array<{
     service: string;
     secret: string;
   }>;
   file: boolean;
-  /** Settings changed in the dashboard since alf.toml set them, that the file would change back. Each stays as the dashboard has it unless the completion lists it in { use_file: [key] } (or the push was started with config_wins: then the file's win). */
+  /** Settings changed in the dashboard since orkant.toml set them, that the file would change back. Each stays as the dashboard has it unless the completion lists it in { use_file: [key] } (or the push was started with config_wins: then the file's win). */
   conflicts: PushConflict[];
   config_wins: boolean;
   /** What it may cost, when something's new or resized: billed by use, so a ceiling. */
@@ -1747,7 +1747,7 @@ export interface PushConflict {
   /** Each side's value, in words. */
   file: string;
   dashboard: string;
-  /** Where alf.toml says it, and the dashboard's value as the file writes it ("" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes. */
+  /** Where orkant.toml says it, and the dashboard's value as the file writes it ("" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes. */
   toml: {
     table: string;
     key: string;
@@ -2305,7 +2305,7 @@ export interface Snapshot {
 }
 
 export interface StartPushRequest {
-  /** alf.toml, as text */
+  /** orkant.toml, as text */
   config?: string;
   /** The docker-compose file, as text */
   compose?: string;
@@ -2349,7 +2349,7 @@ export interface Template {
     organization_id: string;
     name: string;
   };
-  /** Alf's own: the catalog organization's. */
+  /** Orkant's own: the catalog organization's. */
   official: boolean;
   visibility: "public" | "private";
   verified: boolean;
@@ -2374,7 +2374,7 @@ export interface TemplatePart {
   public: boolean;
   port: number | null;
   volumes: number;
-  /** It comes with an address of its own (alf.toml dedicated_ip), billed while it's held. Absent in one-clicks saved before there were any. */
+  /** It comes with an address of its own (orkant.toml dedicated_ip), billed while it's held. Absent in one-clicks saved before there were any. */
   dedicated_ip?: boolean;
   /** Its size (MB of memory), for what runs in containers: an app (not a static site), a database, a computer. Its page shows it, and what a month of it costs (lib/pricing.ts). */
   memory_mb?: number;
@@ -2456,7 +2456,7 @@ export interface TrafficRuleHits {
 
 export interface TrafficRules {
   rules: TrafficRule[];
-  /** Each rule in a few words, as `alf rules` and a deploy's plan say it. */
+  /** Each rule in a few words, as `orkant rules` and a deploy's plan say it. */
   in_words: string[];
   /** Send it back when saving: refused if someone saved in between. */
   version: string;
@@ -2801,11 +2801,11 @@ export interface GetProjectMetricsQuery {
 }
 
 export interface StartPushQuery {
-  /** The project: its id, name or address part. Not needed with a token made for one project, nor when alf.toml names it. */
+  /** The project: its id, name or address part. Not needed with a token made for one project, nor when orkant.toml names it. */
   project?: string;
-  /** The organization the project is in, for a login naming the project by its name (alf.toml's organization says it too). */
+  /** The organization the project is in, for a login naming the project by its name (orkant.toml's organization says it too). */
   organization?: string;
-  /** Where alf.toml is in the code, from its root (a monorepo's app, like `apps/web`): the file's paths start there. */
+  /** Where orkant.toml is in the code, from its root (a monorepo's app, like `apps/web`): the file's paths start there. */
   base?: string;
   /** Push to the project's environment of this name instead (like `staging`), which has to be there. */
   environment?: string;
@@ -2841,7 +2841,7 @@ export interface StartPushQuery {
   staged?: "keep" | "apply";
   /** Show newly created services as one group of this name. */
   group?: string;
-  /** Settings changed in the dashboard since alf.toml set them go back to the file's (otherwise the dashboard's stay). */
+  /** Settings changed in the dashboard since orkant.toml set them go back to the file's (otherwise the dashboard's stay). */
   config_wins?: boolean;
   /** `text`: lines of key=value, then `---` and text to show, which is what the deploy tool reads. Left out: JSON, as described here. */
   format?: "text";

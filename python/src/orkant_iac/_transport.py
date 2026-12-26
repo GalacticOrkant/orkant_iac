@@ -25,7 +25,7 @@ class Unset(enum.Enum):
 UNSET = Unset.UNSET
 
 
-class AlfError(Exception):
+class OrkantError(Exception):
     """Anything the API or a tool refused, with the API's own words.
 
     status: the HTTP status, or None when a tool refused (tools say why in words only).
@@ -34,7 +34,7 @@ class AlfError(Exception):
     """
 
     # How a traceback names it: as it's imported.
-    __module__ = "alf_iac"
+    __module__ = "orkant_iac"
 
     def __init__(self, message: str, *, code: str, status: int | None = None, details: Any = None) -> None:
         super().__init__(message)
@@ -48,7 +48,7 @@ def _seg(value: str, name: str) -> str:
     """An id as part of a path. An empty one, or "..", would make it another endpoint's path; one
     with a space in it is some other argument in the wrong place."""
     if not isinstance(value, str) or value in ("", ".", "..") or any(c.isspace() for c in value):
-        raise AlfError(f"{name} isn't an id: {value!r}", code="invalid_argument")
+        raise OrkantError(f"{name} isn't an id: {value!r}", code="invalid_argument")
     return quote(value, safe="")
 
 
@@ -62,11 +62,11 @@ def _query(value: Any) -> str:
 
 class Transport:
     def __init__(self, token: str | None, base_url: str | None, timeout: float, max_retries: int, http_client: httpx.Client | None) -> None:
-        token = token or os.environ.get("ALF_TOKEN")
+        token = token or os.environ.get("ORKANT_TOKEN")
         if not token:
-            raise AlfError("No token: pass token= or set ALF_TOKEN", code="no_token")
+            raise OrkantError("No token: pass token= or set ORKANT_TOKEN", code="no_token")
         self._headers = {"authorization": f"Bearer {token}", "accept": "application/json, text/event-stream;q=0.9, */*;q=0.8"}
-        self._base = (base_url or os.environ.get("ALF_API_URL") or "https://api.runalf.com").rstrip("/")
+        self._base = (base_url or os.environ.get("ORKANT_API_URL") or "https://api.orkant.com").rstrip("/")
         self._timeout = timeout
         self._max_retries = max_retries
         self._own_client = http_client is None
@@ -91,11 +91,11 @@ class Transport:
         rpc = {"jsonrpc": "2.0", "id": self._rpc_id, "method": "tools/call", "params": {"name": name, "arguments": _given(args)}}
         answer = self._send("POST", "/mcp", {}, rpc, safe=read_only).json()
         if answer.get("error"):
-            raise AlfError(answer["error"]["message"], code="mcp_error", details=answer["error"])
+            raise OrkantError(answer["error"]["message"], code="mcp_error", details=answer["error"])
         result = answer["result"]
         said = "".join(c.get("text", "") for c in result["content"])
         if result.get("isError"):
-            raise AlfError(said, code="tool_error")
+            raise OrkantError(said, code="tool_error")
         if text:
             return said
         try:
@@ -116,8 +116,8 @@ class Transport:
                     attempt += 1
                     continue
                 if isinstance(err, httpx.TimeoutException):
-                    raise AlfError(f"{method} {path} took too long (over {self._timeout:g} s)", code="timeout", details=err) from None
-                raise AlfError(f"Couldn't reach {self._base}: {err}", code="connection_error", details=err) from None
+                    raise OrkantError(f"{method} {path} took too long (over {self._timeout:g} s)", code="timeout", details=err) from None
+                raise OrkantError(f"Couldn't reach {self._base}: {err}", code="connection_error", details=err) from None
             if res.is_success:
                 return res
             again = res.status_code == 429 or (safe and res.status_code in (502, 503, 504))
@@ -139,15 +139,15 @@ def _wrong_fields(details: Any) -> str:
     return "".join(f"\n  {line}" for line in lines)
 
 
-def _refused(res: httpx.Response) -> AlfError:
+def _refused(res: httpx.Response) -> OrkantError:
     status = res.status_code
     try:
         error = res.json()["error"]
         code = error.get("code")
-        return AlfError(error["message"] + _wrong_fields(error.get("details")), status=status, code=code if isinstance(code, str) else f"http_{status}", details=error.get("details"))
+        return OrkantError(error["message"] + _wrong_fields(error.get("details")), status=status, code=code if isinstance(code, str) else f"http_{status}", details=error.get("details"))
     except (ValueError, KeyError, TypeError, AttributeError):
         # Not the API's own answer: a gateway's page, say.
-        return AlfError(f"The API answered {status} {res.reason_phrase}, without saying why", status=status, code=f"http_{status}", details=res.text)
+        return OrkantError(f"The API answered {status} {res.reason_phrase}, without saying why", status=status, code=f"http_{status}", details=res.text)
 
 
 def _pause(attempt: int, retry_after: str | None) -> None:

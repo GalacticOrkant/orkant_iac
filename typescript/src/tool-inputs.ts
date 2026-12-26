@@ -159,7 +159,7 @@ export interface CreateServiceInput {
   always_on?: boolean;
   /** Seconds asleep before it's stopped for good: then it holds no memory, and the next request starts it again, in seconds instead of about 0.1 s. null: it stays asleep (copies: 7200 unless given) */
   stop_after_s?: number | null;
-  /** One container for each key (a user, a document) instead of one for everybody, each with its own volume and unable to reach the others. For "every user gets their own". The app's backend makes a copy with PUT /services/{id}/copies/{key} and calls http://name:port with the header Alf-Copy: <key>; the container reads its key in ALF_COPY. Private by default. Needs max_copies and max_awake */
+  /** One container for each key (a user, a document) instead of one for everybody, each with its own volume and unable to reach the others. For "every user gets their own". The app's backend makes a copy with PUT /services/{id}/copies/{key} and calls http://name:port with the header Orkant-Copy: <key>; the container reads its key in ORKANT_COPY. Private by default. Needs max_copies and max_awake */
   copies?: "by_key";
   /** With copies: how many may exist (Hobby 10) */
   max_copies?: number;
@@ -189,7 +189,7 @@ export interface CreateServiceInput {
   ready_timeout_s?: number | null;
   /** Default container. site: a static site, its site_dir served from the edge (HTML, CSS, JS, images), never run, never asleep; public, no volumes */
   kind?: "container" | "site";
-  /** For a site: the absolute folder in the image that holds it, like /usr/share/nginx/html or /app/dist; null: the image's LABEL smartalfred.static says */
+  /** For a site: the absolute folder in the image that holds it, like /usr/share/nginx/html or /app/dist; null: the image's LABEL orkant.static says */
   site_dir?: string | null;
   /** For a site: paths that aren't files get index.html (single-page apps) */
   site_spa?: boolean;
@@ -299,7 +299,7 @@ export interface UpdateServiceInput {
   ready_timeout_s?: number | null;
   /** Default container. site: a static site, its site_dir served from the edge (HTML, CSS, JS, images), never run, never asleep; public, no volumes */
   kind?: "container" | "site";
-  /** For a site: the absolute folder in the image that holds it, like /usr/share/nginx/html or /app/dist; null: the image's LABEL smartalfred.static says */
+  /** For a site: the absolute folder in the image that holds it, like /usr/share/nginx/html or /app/dist; null: the image's LABEL orkant.static says */
   site_dir?: string | null;
   /** For a site: paths that aren't files get index.html (single-page apps) */
   site_spa?: boolean;
@@ -577,7 +577,7 @@ export interface DeployTemplateInput {
   project_id: string;
   /** The slug from list_templates, e.g. umami (an organization's own: tpl_…) */
   template?: string;
-  /** Instead of template: the https address of an alf.toml, its folder or its repository */
+  /** Instead of template: the https address of an orkant.toml, its folder or its repository */
   url?: string;
   /** Values for the template's variables that aren't generated */
   variables?: Record<string, string>;
@@ -806,7 +806,7 @@ export interface ListSubdomainsInput {
 }
 
 export interface AppAccessHeaderInput {
-  /** The app's address, like https://web-shop-pr-12-acme.smartalfred.com */
+  /** The app's address, like https://web-shop-pr-12-acme.orkant.dev */
   url: string;
 }
 

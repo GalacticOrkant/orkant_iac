@@ -3,7 +3,7 @@
 import type { RequestOptions, Transport } from "./transport.js";
 import type * as I from "./tool-inputs.js";
 
-/** Every tool of Alf's MCP server, under the same name and with the same input. */
+/** Every tool of Orkant's MCP server, under the same name and with the same input. */
 export class Tools {
   constructor(private readonly transport: Transport) {}
 
@@ -32,7 +32,7 @@ export class Tools {
     return this.transport.tool("list_deployments", { ...input }, { readOnly: true }, options);
   }
 
-  /** The code that was sent to Alf for a service (alf up, push_code or upload_code): the version that runs now, or deployment_id's. Without paths: which version it is, every file in it (path, size; links with their target) and the versions whose code is kept (the one that runs and the newest three pushes). With paths (up to 50): those files' contents, text as it is and anything else as base64, up to 256 KB a file and 2 MB a call. It's what the builds could see: no .git history, and nothing git ignores (so normally no .env or node_modules). To get all of it onto a machine at once, `alf pull <service>` there downloads it whole. A service run from an image or built from a GitHub repository has none here. */
+  /** The code that was sent to Orkant for a service (orkant up, push_code or upload_code): the version that runs now, or deployment_id's. Without paths: which version it is, every file in it (path, size; links with their target) and the versions whose code is kept (the one that runs and the newest three pushes). With paths (up to 50): those files' contents, text as it is and anything else as base64, up to 256 KB a file and 2 MB a call. It's what the builds could see: no .git history, and nothing git ignores (so normally no .env or node_modules). To get all of it onto a machine at once, `orkant pull <service>` there downloads it whole. A service run from an image or built from a GitHub repository has none here. */
   getCode<R = any>(input: I.GetCodeInput, options?: RequestOptions): Promise<R> {
     return this.transport.tool("get_code", { ...input }, { readOnly: true }, options);
   }
@@ -72,12 +72,12 @@ export class Tools {
     return this.transport.tool("get_project_metrics", { ...input }, { readOnly: true }, options);
   }
 
-  /** A service's requests, error rate, response time (p95), wake-ups, data transfer and minutes above 90% of its memory limit (memory_near_minutes) over 1h, 6h, 24h or 7d. Set series to true for the per-bucket values. Requests are those that came in at its public address (and custom domains): calls from other services over the private network and Alf's own health checks (GET health_path every 15 s) aren't counted, though the app may log them. Memory is what the app holds in its container, against its limit (memory_limit_bytes). latest is the newest stretch it was awake, with its time; state says whether it's awake now. With server_id and container (as get_service's instances[].containers list them), one container's alone. */
+  /** A service's requests, error rate, response time (p95), wake-ups, data transfer and minutes above 90% of its memory limit (memory_near_minutes) over 1h, 6h, 24h or 7d. Set series to true for the per-bucket values. Requests are those that came in at its public address (and custom domains): calls from other services over the private network and Orkant's own health checks (GET health_path every 15 s) aren't counted, though the app may log them. Memory is what the app holds in its container, against its limit (memory_limit_bytes). latest is the newest stretch it was awake, with its time; state says whether it's awake now. With server_id and container (as get_service's instances[].containers list them), one container's alone. */
   getMetrics<R = any>(input: I.GetMetricsInput, options?: RequestOptions): Promise<R> {
     return this.transport.tool("get_metrics", { ...input }, { readOnly: true }, options);
   }
 
-  /** Where the organization's services run or can run: Alf's servers by region, each with whether it takes new services right now and which of the organization's services run there. Services are kept to regions, never to a server: a service's `regions` say where it runs. The machines themselves are run by Alf. */
+  /** Where the organization's services run or can run: Orkant's servers by region, each with whether it takes new services right now and which of the organization's services run there. Services are kept to regions, never to a server: a service's `regions` say where it runs. The machines themselves are run by Orkant. */
   listServers<R = any>(options?: RequestOptions): Promise<R> {
     return this.transport.tool("list_servers", {}, { readOnly: true }, options);
   }
@@ -167,12 +167,12 @@ export class Tools {
     return this.transport.tool("upload_code", { ...input }, {}, options);
   }
 
-  /** Deploys the agent's working directory to a project, creating what's missing: returns a one-time link and a shell command to run in the directory. With an alf.toml in the directory (the project as a file: get_project_file gives one for a project, the docs at /docs/alf-toml say what it holds), the command deploys the services it lists with the settings it gives them, and makes the databases, buckets and computers it names; settings it doesn't name stay, nothing is deleted, and secrets are never in it ("generate" or "ask"). Without one it looks for a docker-compose file (docker-compose.yml, compose.yaml, …) and deploys every service in it (build: ones are built from the code, image: ones are pulled, ports: make them public, volumes and environment come along); without that, a Dockerfile, deployed as one service (add --service <name> to the command to name it; the directory's name otherwise). Services that exist already get the new code; their settings stay as they are unless alf.toml says them. A setting changed in the dashboard since the file last set it is not put back, unless the file's value is new too: the plan says so ("changed in the dashboard"); tell the user, and add --config-wins only if they want the file's value back. The command prints the plan, uploads the code, waits and prints how each deployment went. Other options to add to the command: --compose <path>, --profile <names> (the compose file's profiles to deploy, comma-separated; services in other profiles are left out), --dockerfile <path>, --context <dir>, --no-config, --group <name>. */
+  /** Deploys the agent's working directory to a project, creating what's missing: returns a one-time link and a shell command to run in the directory. With an orkant.toml in the directory (the project as a file: get_project_file gives one for a project, the docs at /docs/orkant-toml say what it holds), the command deploys the services it lists with the settings it gives them, and makes the databases, buckets and computers it names; settings it doesn't name stay, nothing is deleted, and secrets are never in it ("generate" or "ask"). Without one it looks for a docker-compose file (docker-compose.yml, compose.yaml, …) and deploys every service in it (build: ones are built from the code, image: ones are pulled, ports: make them public, volumes and environment come along); without that, a Dockerfile, deployed as one service (add --service <name> to the command to name it; the directory's name otherwise). Services that exist already get the new code; their settings stay as they are unless orkant.toml says them. A setting changed in the dashboard since the file last set it is not put back, unless the file's value is new too: the plan says so ("changed in the dashboard"); tell the user, and add --config-wins only if they want the file's value back. The command prints the plan, uploads the code, waits and prints how each deployment went. Other options to add to the command: --compose <path>, --profile <names> (the compose file's profiles to deploy, comma-separated; services in other profiles are left out), --dockerfile <path>, --context <dir>, --no-config, --group <name>. */
   pushCode<R = any>(input: I.PushCodeInput, options?: RequestOptions): Promise<R> {
     return this.transport.tool("push_code", { ...input }, {}, options);
   }
 
-  /** A project written out as alf.toml: its services with every setting that isn't the default, their variables, volumes, scheduled commands and domains, and its databases, buckets and computers; secrets by name only. Save it in the code's directory as alf.toml, change it, and push_code deploys it (deploying it back unchanged changes nothing). */
+  /** A project written out as orkant.toml: its services with every setting that isn't the default, their variables, volumes, scheduled commands and domains, and its databases, buckets and computers; secrets by name only. Save it in the code's directory as orkant.toml, change it, and push_code deploys it (deploying it back unchanged changes nothing). */
   getProjectFile<R = any>(input: I.GetProjectFileInput, options?: RequestOptions): Promise<R> {
     return this.transport.tool("get_project_file", { ...input }, { readOnly: true }, options);
   }
@@ -262,7 +262,7 @@ export class Tools {
     return this.transport.tool("list_templates", {}, { readOnly: true }, options);
   }
 
-  /** Deploys a one-click deploy (see list_templates) into a project: all its services, databases, buckets and computers, as one group, with passwords and keys generated. Or, with url instead of template, an alf.toml at a web address (a deploy button's: a file in a GitHub, GitLab, Gitea or Bitbucket repository is deployed at the latest commit of its branch, with the repository as its code). Returns the services (follow their deployments with wait_for_deployment), what to do after (how to log in), and the generated values once: you can't read them again (an admin can, under the group's Instructions in the dashboard). */
+  /** Deploys a one-click deploy (see list_templates) into a project: all its services, databases, buckets and computers, as one group, with passwords and keys generated. Or, with url instead of template, an orkant.toml at a web address (a deploy button's: a file in a GitHub, GitLab, Gitea or Bitbucket repository is deployed at the latest commit of its branch, with the repository as its code). Returns the services (follow their deployments with wait_for_deployment), what to do after (how to log in), and the generated values once: you can't read them again (an admin can, under the group's Instructions in the dashboard). */
   deployTemplate<R = any>(input: I.DeployTemplateInput, options?: RequestOptions): Promise<R> {
     return this.transport.tool("deploy_template", { ...input }, {}, options);
   }
@@ -352,7 +352,7 @@ export class Tools {
     return this.transport.tool("list_copies", { ...input }, { readOnly: true }, options);
   }
 
-  /** Makes the copy for a key, or returns the one there is. Nothing runs, and nothing is billed, until it's first called (Alf-Copy header) or started (start_copy), unless always_on. An app makes its own copies with PUT /services/{service_id}/copies/{key} and an API token; use this to try one out. */
+  /** Makes the copy for a key, or returns the one there is. Nothing runs, and nothing is billed, until it's first called (Orkant-Copy header) or started (start_copy), unless always_on. An app makes its own copies with PUT /services/{service_id}/copies/{key} and an API token; use this to try one out. */
   createCopy<R = any>(input: I.CreateCopyInput, options?: RequestOptions): Promise<R> {
     return this.transport.tool("create_copy", { ...input }, {}, options);
   }
@@ -402,7 +402,7 @@ export class Tools {
     return this.transport.tool("delete_snapshot", { ...input }, {}, options);
   }
 
-  /** Takes a custom domain off a service: it stops answering there (its own Alf address stays). Only for tokens that may delete. Domain ids are in get_service. */
+  /** Takes a custom domain off a service: it stops answering there (its own Orkant address stays). Only for tokens that may delete. Domain ids are in get_service. */
   removeDomain<R = any>(input: I.RemoveDomainInput, options?: RequestOptions): Promise<R> {
     return this.transport.tool("remove_domain", { ...input }, {}, options);
   }
@@ -432,7 +432,7 @@ export class Tools {
     return this.transport.tool("list_subdomains", { ...input }, { readOnly: true }, options);
   }
 
-  /** Environments, candidates (--next) and computers' shared ports open only to their team, and so does any project or service set to access team. To request one of those addresses yourself (curl, a test), send the header this returns: x-alf-access with a token for that one address, for 12 hours, as the person whose token you use. Nothing needs it for a public address. The app never sees the header. */
+  /** Environments, candidates (--next) and computers' shared ports open only to their team, and so does any project or service set to access team. To request one of those addresses yourself (curl, a test), send the header this returns: x-orkant-access with a token for that one address, for 12 hours, as the person whose token you use. Nothing needs it for a public address. The app never sees the header. */
   appAccessHeader<R = any>(input: I.AppAccessHeaderInput, options?: RequestOptions): Promise<R> {
     return this.transport.tool("app_access_header", { ...input }, { readOnly: true }, options);
   }
@@ -507,7 +507,7 @@ export class Tools {
     return this.transport.tool("remove_notification_channel", { ...input }, {}, options);
   }
 
-  /** The HTML visitors get instead of Alf's page when one of the organization's apps can't answer (html is null when it has none), the fields that are filled in wherever they appear in it as {{name}}, and how large it may be. */
+  /** The HTML visitors get instead of Orkant's page when one of the organization's apps can't answer (html is null when it has none), the fields that are filled in wherever they appear in it as {{name}}, and how large it may be. */
   getErrorPage<R = any>(options?: RequestOptions): Promise<R> {
     return this.transport.tool("get_error_page", {}, { readOnly: true }, options);
   }
@@ -517,7 +517,7 @@ export class Tools {
     return this.transport.tool("set_error_page", { ...input }, {}, options);
   }
 
-  /** Takes the organization's own error page away: visitors get Alf's pages again. The HTML isn't kept: get_error_page first if it might be wanted back. */
+  /** Takes the organization's own error page away: visitors get Orkant's pages again. The HTML isn't kept: get_error_page first if it might be wanted back. */
   removeErrorPage<R = any>(options?: RequestOptions): Promise<R> {
     return this.transport.tool("remove_error_page", {}, {}, options);
   }

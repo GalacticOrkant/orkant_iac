@@ -119,7 +119,7 @@
  {
   "name": "get_code",
   "title": "Get a service's code",
-  "description": "The code that was sent to Alf for a service (alf up, push_code or upload_code): the version that runs now, or deployment_id's. Without paths: which version it is, every file in it (path, size; links with their target) and the versions whose code is kept (the one that runs and the newest three pushes). With paths (up to 50): those files' contents, text as it is and anything else as base64, up to 256 KB a file and 2 MB a call. It's what the builds could see: no .git history, and nothing git ignores (so normally no .env or node_modules). To get all of it onto a machine at once, `alf pull <service>` there downloads it whole. A service run from an image or built from a GitHub repository has none here.",
+  "description": "The code that was sent to Orkant for a service (orkant up, push_code or upload_code): the version that runs now, or deployment_id's. Without paths: which version it is, every file in it (path, size; links with their target) and the versions whose code is kept (the one that runs and the newest three pushes). With paths (up to 50): those files' contents, text as it is and anything else as base64, up to 256 KB a file and 2 MB a call. It's what the builds could see: no .git history, and nothing git ignores (so normally no .env or node_modules). To get all of it onto a machine at once, `orkant pull <service>` there downloads it whole. A service run from an image or built from a GitHub repository has none here.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -469,7 +469,7 @@
  {
   "name": "get_metrics",
   "title": "Get metrics",
-  "description": "A service's requests, error rate, response time (p95), wake-ups, data transfer and minutes above 90% of its memory limit (memory_near_minutes) over 1h, 6h, 24h or 7d. Set series to true for the per-bucket values. Requests are those that came in at its public address (and custom domains): calls from other services over the private network and Alf's own health checks (GET health_path every 15 s) aren't counted, though the app may log them. Memory is what the app holds in its container, against its limit (memory_limit_bytes). latest is the newest stretch it was awake, with its time; state says whether it's awake now. With server_id and container (as get_service's instances[].containers list them), one container's alone.",
+  "description": "A service's requests, error rate, response time (p95), wake-ups, data transfer and minutes above 90% of its memory limit (memory_near_minutes) over 1h, 6h, 24h or 7d. Set series to true for the per-bucket values. Requests are those that came in at its public address (and custom domains): calls from other services over the private network and Orkant's own health checks (GET health_path every 15 s) aren't counted, though the app may log them. Memory is what the app holds in its container, against its limit (memory_limit_bytes). latest is the newest stretch it was awake, with its time; state says whether it's awake now. With server_id and container (as get_service's instances[].containers list them), one container's alone.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -517,7 +517,7 @@
  {
   "name": "list_servers",
   "title": "List servers",
-  "description": "Where the organization's services run or can run: Alf's servers by region, each with whether it takes new services right now and which of the organization's services run there. Services are kept to regions, never to a server: a service's `regions` say where it runs. The machines themselves are run by Alf.",
+  "description": "Where the organization's services run or can run: Orkant's servers by region, each with whether it takes new services right now and which of the organization's services run there. Services are kept to regions, never to a server: a service's `regions` say where it runs. The machines themselves are run by Orkant.",
   "inputSchema": {
    "type": "object",
    "properties": {},
@@ -789,7 +789,7 @@
      ]
     },
     "copies": {
-     "description": "One container for each key (a user, a document) instead of one for everybody, each with its own volume and unable to reach the others. For \"every user gets their own\". The app's backend makes a copy with PUT /services/{id}/copies/{key} and calls http://name:port with the header Alf-Copy: <key>; the container reads its key in ALF_COPY. Private by default. Needs max_copies and max_awake",
+     "description": "One container for each key (a user, a document) instead of one for everybody, each with its own volume and unable to reach the others. For \"every user gets their own\". The app's backend makes a copy with PUT /services/{id}/copies/{key} and calls http://name:port with the header Orkant-Copy: <key>; the container reads its key in ORKANT_COPY. Private by default. Needs max_copies and max_awake",
      "type": "string",
      "const": "by_key"
     },
@@ -931,7 +931,7 @@
      ]
     },
     "site_dir": {
-     "description": "For a site: the absolute folder in the image that holds it, like /usr/share/nginx/html or /app/dist; null: the image's LABEL smartalfred.static says",
+     "description": "For a site: the absolute folder in the image that holds it, like /usr/share/nginx/html or /app/dist; null: the image's LABEL orkant.static says",
      "type": [
       "string",
       "null"
@@ -1549,7 +1549,7 @@
      ]
     },
     "site_dir": {
-     "description": "For a site: the absolute folder in the image that holds it, like /usr/share/nginx/html or /app/dist; null: the image's LABEL smartalfred.static says",
+     "description": "For a site: the absolute folder in the image that holds it, like /usr/share/nginx/html or /app/dist; null: the image's LABEL orkant.static says",
      "type": [
       "string",
       "null"
@@ -2137,7 +2137,7 @@
  {
   "name": "push_code",
   "title": "Deploy the working directory to a project",
-  "description": "Deploys the agent's working directory to a project, creating what's missing: returns a one-time link and a shell command to run in the directory. With an alf.toml in the directory (the project as a file: get_project_file gives one for a project, the docs at /docs/alf-toml say what it holds), the command deploys the services it lists with the settings it gives them, and makes the databases, buckets and computers it names; settings it doesn't name stay, nothing is deleted, and secrets are never in it (\"generate\" or \"ask\"). Without one it looks for a docker-compose file (docker-compose.yml, compose.yaml, …) and deploys every service in it (build: ones are built from the code, image: ones are pulled, ports: make them public, volumes and environment come along); without that, a Dockerfile, deployed as one service (add --service <name> to the command to name it; the directory's name otherwise). Services that exist already get the new code; their settings stay as they are unless alf.toml says them. A setting changed in the dashboard since the file last set it is not put back, unless the file's value is new too: the plan says so (\"changed in the dashboard\"); tell the user, and add --config-wins only if they want the file's value back. The command prints the plan, uploads the code, waits and prints how each deployment went. Other options to add to the command: --compose <path>, --profile <names> (the compose file's profiles to deploy, comma-separated; services in other profiles are left out), --dockerfile <path>, --context <dir>, --no-config, --group <name>.",
+  "description": "Deploys the agent's working directory to a project, creating what's missing: returns a one-time link and a shell command to run in the directory. With an orkant.toml in the directory (the project as a file: get_project_file gives one for a project, the docs at /docs/orkant-toml say what it holds), the command deploys the services it lists with the settings it gives them, and makes the databases, buckets and computers it names; settings it doesn't name stay, nothing is deleted, and secrets are never in it (\"generate\" or \"ask\"). Without one it looks for a docker-compose file (docker-compose.yml, compose.yaml, …) and deploys every service in it (build: ones are built from the code, image: ones are pulled, ports: make them public, volumes and environment come along); without that, a Dockerfile, deployed as one service (add --service <name> to the command to name it; the directory's name otherwise). Services that exist already get the new code; their settings stay as they are unless orkant.toml says them. A setting changed in the dashboard since the file last set it is not put back, unless the file's value is new too: the plan says so (\"changed in the dashboard\"); tell the user, and add --config-wins only if they want the file's value back. The command prints the plan, uploads the code, waits and prints how each deployment went. Other options to add to the command: --compose <path>, --profile <names> (the compose file's profiles to deploy, comma-separated; services in other profiles are left out), --dockerfile <path>, --context <dir>, --no-config, --group <name>.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -2170,8 +2170,8 @@
  },
  {
   "name": "get_project_file",
-  "title": "Get a project as alf.toml",
-  "description": "A project written out as alf.toml: its services with every setting that isn't the default, their variables, volumes, scheduled commands and domains, and its databases, buckets and computers; secrets by name only. Save it in the code's directory as alf.toml, change it, and push_code deploys it (deploying it back unchanged changes nothing).",
+  "title": "Get a project as orkant.toml",
+  "description": "A project written out as orkant.toml: its services with every setting that isn't the default, their variables, volumes, scheduled commands and domains, and its databases, buckets and computers; secrets by name only. Save it in the code's directory as orkant.toml, change it, and push_code deploys it (deploying it back unchanged changes nothing).",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -2188,7 +2188,7 @@
    "additionalProperties": false
   },
   "annotations": {
-   "title": "Get a project as alf.toml",
+   "title": "Get a project as orkant.toml",
    "readOnlyHint": true,
    "destructiveHint": false,
    "openWorldHint": false
@@ -2830,7 +2830,7 @@
  {
   "name": "deploy_template",
   "title": "Deploy a one-click deploy",
-  "description": "Deploys a one-click deploy (see list_templates) into a project: all its services, databases, buckets and computers, as one group, with passwords and keys generated. Or, with url instead of template, an alf.toml at a web address (a deploy button's: a file in a GitHub, GitLab, Gitea or Bitbucket repository is deployed at the latest commit of its branch, with the repository as its code). Returns the services (follow their deployments with wait_for_deployment), what to do after (how to log in), and the generated values once: you can't read them again (an admin can, under the group's Instructions in the dashboard).",
+  "description": "Deploys a one-click deploy (see list_templates) into a project: all its services, databases, buckets and computers, as one group, with passwords and keys generated. Or, with url instead of template, an orkant.toml at a web address (a deploy button's: a file in a GitHub, GitLab, Gitea or Bitbucket repository is deployed at the latest commit of its branch, with the repository as its code). Returns the services (follow their deployments with wait_for_deployment), what to do after (how to log in), and the generated values once: you can't read them again (an admin can, under the group's Instructions in the dashboard).",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -2845,7 +2845,7 @@
      "type": "string"
     },
     "url": {
-     "description": "Instead of template: the https address of an alf.toml, its folder or its repository",
+     "description": "Instead of template: the https address of an orkant.toml, its folder or its repository",
      "type": "string",
      "maxLength": 2000
     },
@@ -3577,7 +3577,7 @@
  {
   "name": "create_copy",
   "title": "Make a copy of a service",
-  "description": "Makes the copy for a key, or returns the one there is. Nothing runs, and nothing is billed, until it's first called (Alf-Copy header) or started (start_copy), unless always_on. An app makes its own copies with PUT /services/{service_id}/copies/{key} and an API token; use this to try one out.",
+  "description": "Makes the copy for a key, or returns the one there is. Nothing runs, and nothing is billed, until it's first called (Orkant-Copy header) or started (start_copy), unless always_on. An app makes its own copies with PUT /services/{service_id}/copies/{key} and an API token; use this to try one out.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -3894,7 +3894,7 @@
  {
   "name": "remove_domain",
   "title": "Remove a custom domain",
-  "description": "Takes a custom domain off a service: it stops answering there (its own Alf address stays). Only for tokens that may delete. Domain ids are in get_service.",
+  "description": "Takes a custom domain off a service: it stops answering there (its own Orkant address stays). Only for tokens that may delete. Domain ids are in get_service.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -4069,7 +4069,7 @@
  {
   "name": "app_access_header",
   "title": "Get a header to open a team-only app",
-  "description": "Environments, candidates (--next) and computers' shared ports open only to their team, and so does any project or service set to access team. To request one of those addresses yourself (curl, a test), send the header this returns: x-alf-access with a token for that one address, for 12 hours, as the person whose token you use. Nothing needs it for a public address. The app never sees the header.",
+  "description": "Environments, candidates (--next) and computers' shared ports open only to their team, and so does any project or service set to access team. To request one of those addresses yourself (curl, a test), send the header this returns: x-orkant-access with a token for that one address, for 12 hours, as the person whose token you use. Nothing needs it for a public address. The app never sees the header.",
   "inputSchema": {
    "type": "object",
    "properties": {
@@ -4077,7 +4077,7 @@
      "type": "string",
      "minLength": 1,
      "maxLength": 2000,
-     "description": "The app's address, like https://web-shop-pr-12-acme.smartalfred.com"
+     "description": "The app's address, like https://web-shop-pr-12-acme.orkant.dev"
     }
    },
    "required": [
@@ -4546,7 +4546,7 @@
  {
   "name": "get_error_page",
   "title": "Get the organization's error page",
-  "description": "The HTML visitors get instead of Alf's page when one of the organization's apps can't answer (html is null when it has none), the fields that are filled in wherever they appear in it as {{name}}, and how large it may be.",
+  "description": "The HTML visitors get instead of Orkant's page when one of the organization's apps can't answer (html is null when it has none), the fields that are filled in wherever they appear in it as {{name}}, and how large it may be.",
   "inputSchema": {
    "type": "object",
    "properties": {},
@@ -4587,7 +4587,7 @@
  {
   "name": "remove_error_page",
   "title": "Remove the organization's error page",
-  "description": "Takes the organization's own error page away: visitors get Alf's pages again. The HTML isn't kept: get_error_page first if it might be wanted back.",
+  "description": "Takes the organization's own error page away: visitors get Orkant's pages again. The HTML isn't kept: get_error_page first if it might be wanted back.",
   "inputSchema": {
    "type": "object",
    "properties": {},

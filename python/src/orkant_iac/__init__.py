@@ -1,4 +1,4 @@
-"""Alf from code: https://github.com/SmartAlfred/iac"""
+"""Orkant from code: https://github.com/SmartAlfred/iac"""
 
 from __future__ import annotations
 
@@ -11,12 +11,12 @@ import httpx
 from . import types
 from ._api import Api
 from ._tools import Tools
-from ._transport import UNSET, AlfError, Transport, Unset
+from ._transport import UNSET, OrkantError, Transport, Unset
 
-__all__ = ["UNSET", "Alf", "AlfError", "DeploymentFailedError", "Unset", "types"]
+__all__ = ["UNSET", "Orkant", "OrkantError", "DeploymentFailedError", "Unset", "types"]
 
 
-class DeploymentFailedError(AlfError):
+class DeploymentFailedError(OrkantError):
     """A deployment that failed: ``deployment["log_tail"]`` has the end of its log."""
 
     def __init__(self, deployment: dict[str, Any]) -> None:
@@ -24,14 +24,14 @@ class DeploymentFailedError(AlfError):
         self.deployment = deployment
 
 
-class Alf(Api):
-    """Alf from code.
+class Orkant(Api):
+    """Orkant from code.
 
-    Each endpoint of the REST API is a method (``alf.create_service(…)``), with types; each tool
-    of the MCP server is one of ``alf.tools`` (``alf.tools.create_service(…)``).
+    Each endpoint of the REST API is a method (``orkant.create_service(…)``), with types; each tool
+    of the MCP server is one of ``orkant.tools`` (``orkant.tools.create_service(…)``).
 
-    token: a token (``sat_…``) from Settings → Tokens. Default: the ALF_TOKEN environment variable.
-    base_url: default: the ALF_API_URL environment variable, or https://api.runalf.com.
+    token: a token (``sat_…``) from Settings → Tokens. Default: the ORKANT_TOKEN environment variable.
+    base_url: default: the ORKANT_API_URL environment variable, or https://api.orkant.com.
     timeout: how long one request may take, in seconds.
     max_retries: how often a request that is safe to send again is tried again.
     http_client: an httpx.Client of your own, for a proxy or for tests. Closing it stays with you.
@@ -51,7 +51,7 @@ class Alf(Api):
         self._transport = Transport(token, base_url, timeout, max_retries, http_client)
         self.tools = Tools(self._transport)
 
-    def __enter__(self) -> Alf:
+    def __enter__(self) -> Orkant:
         return self
 
     def __exit__(self, *_: object) -> None:
@@ -62,7 +62,7 @@ class Alf(Api):
 
     def wait_for_deployment(self, deployment_id: str, *, timeout: float = 900) -> dict[str, Any]:
         """Waits until a deployment is live (or, for a candidate, ready to promote; or replaced by
-        a newer one: see ``status``). Raises DeploymentFailedError when it fails, and an AlfError
+        a newer one: see ``status``). Raises DeploymentFailedError when it fails, and an OrkantError
         with code ``timeout`` when it isn't done in time."""
         end = time.monotonic() + timeout
         while (left := math.ceil(end - time.monotonic())) > 0:
@@ -71,4 +71,4 @@ class Alf(Api):
                 raise DeploymentFailedError(d)
             if d["done"]:
                 return d
-        raise AlfError(f"Deployment {deployment_id} isn't done after {timeout:g} s", code="timeout")
+        raise OrkantError(f"Deployment {deployment_id} isn't done after {timeout:g} s", code="timeout")

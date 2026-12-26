@@ -1,7 +1,7 @@
 {
-  "name": "alf_iac",
-  "version": "0.6.0",
-  "description": "Infrastructure as code for Alf: projects, services, databases, domains and deployments from TypeScript",
+  "name": "orkant_iac",
+  "version": "0.7.0",
+  "description": "Infrastructure as code for Orkant: projects, services, databases, domains and deployments from TypeScript",
   "license": "MIT",
   "homepage": "https://github.com/SmartAlfred/iac#readme",
   "repository": { "type": "git", "url": "git+https://github.com/SmartAlfred/iac.git", "directory": "typescript" },

@@ -1,13 +1,13 @@
 {
  "openapi": "3.1.0",
  "info": {
-  "title": "Alf API",
-  "version": "1.0.0+1f9ec9c3133465",
-  "description": "The REST API behind the Alf dashboard: everything the dashboard does, it does through these endpoints.\n\n## Getting a token\n\nMake one in the dashboard under **Settings → Tokens** and send it with every request:\n\n```bash\ncurl -s https://api.runalf.com/api/v1/token -H \"authorization: Bearer $ALF_TOKEN\"\n```\n\nIt works on the endpoints that say so here, for as long as you gave it. The rest (accounts, members, billing, other tokens) take a person: `POST /api/v1/auth/login` gives an access token valid for 15 minutes, and `POST /api/v1/auth/refresh` trades the refresh token for a new pair. In this page, set either under **Authentication** to try endpoints out.\n\n## Good to know\n\n- **Ids** look like `svc_…`, `prj_…`, `env_…` (an environment), `srv_…`: the prefix says what it is.\n- **Errors** are JSON: `{ \"error\": { \"code\", \"message\", \"details\" } }`, with the usual status codes (401 no or expired token, 403 not allowed, 404 not there or not yours, 409 conflict, 422 the request is wrong, and says how).\n- **Lists** come as `{ \"data\": [...] }`.\n- **Secrets** are write-only: their values never come back.\n\n## Coding agents\n\nAgents (Claude Code, Codex, …) have the MCP endpoint at `https://api.runalf.com/mcp` instead, with a token or by signing in. See [the agent docs](https://runalf.com/docs/agents).\n\nThis reference is generated from the API's own router and validation schemas, so it describes what's deployed. The same document as JSON: [/openapi.json](https://api.runalf.com/openapi.json). For a program that uses a token, [/openapi-token.json](https://api.runalf.com/openapi-token.json) has only the endpoints one works on: generate a client from that."
+  "title": "Orkant API",
+  "version": "1.0.0+66520f4506053d",
+  "description": "The REST API behind the Orkant dashboard: everything the dashboard does, it does through these endpoints.\n\n## Getting a token\n\nMake one in the dashboard under **Settings → Tokens** and send it with every request:\n\n```bash\ncurl -s https://api.orkant.com/api/v1/token -H \"authorization: Bearer $ORKANT_TOKEN\"\n```\n\nIt works on the endpoints that say so here, for as long as you gave it. The rest (accounts, members, billing, other tokens) take a person: `POST /api/v1/auth/login` gives an access token valid for 15 minutes, and `POST /api/v1/auth/refresh` trades the refresh token for a new pair. In this page, set either under **Authentication** to try endpoints out.\n\n## Good to know\n\n- **Ids** look like `svc_…`, `prj_…`, `env_…` (an environment), `srv_…`: the prefix says what it is.\n- **Errors** are JSON: `{ \"error\": { \"code\", \"message\", \"details\" } }`, with the usual status codes (401 no or expired token, 403 not allowed, 404 not there or not yours, 409 conflict, 422 the request is wrong, and says how).\n- **Lists** come as `{ \"data\": [...] }`.\n- **Secrets** are write-only: their values never come back.\n\n## Coding agents\n\nAgents (Claude Code, Codex, …) have the MCP endpoint at `https://api.orkant.com/mcp` instead, with a token or by signing in. See [the agent docs](https://orkant.com/docs/agents).\n\nThis reference is generated from the API's own router and validation schemas, so it describes what's deployed. The same document as JSON: [/openapi.json](https://api.orkant.com/openapi.json). For a program that uses a token, [/openapi-token.json](https://api.orkant.com/openapi-token.json) has only the endpoints one works on: generate a client from that."
  },
  "servers": [
   {
-   "url": "https://api.runalf.com"
+   "url": "https://api.orkant.com"
   }
  ],
  "tags": [
@@ -25,11 +25,11 @@
   },
   {
    "name": "One-click deploys",
-   "description": "Ready-made stacks, Alf's own and organizations', deployed into a project as one group."
+   "description": "Ready-made stacks, Orkant's own and organizations', deployed into a project as one group."
   },
   {
    "name": "Pushing code",
-   "description": "How code gets to Alf: the deploy tool (`deploy.sh`, the GitHub Action) packs a directory, says what it found (a docker-compose file or a Dockerfile), sends the code in parts and waits for the deployments. From CI with a deploy token, from a computer with a one-time link. There is no connection to GitHub to set up."
+   "description": "How code gets to Orkant: the deploy tool (`deploy.sh`, the GitHub Action) packs a directory, says what it found (a docker-compose file or a Dockerfile), sends the code in parts and waits for the deployments. From CI with a deploy token, from a computer with a one-time link. There is no connection to GitHub to set up."
   },
   {
    "name": "Groups",
@@ -49,7 +49,7 @@
   },
   {
    "name": "Servers",
-   "description": "The machines services run on. Alf runs them: shared ones in several regions, and private ones for a single organization."
+   "description": "The machines services run on. Orkant runs them: shared ones in several regions, and private ones for a single organization."
   },
   {
    "name": "Snapshots",
@@ -65,7 +65,7 @@
   },
   {
    "name": "Computers",
-   "description": "A Linux machine of your own, in a project: a container with a shell and a disk at /workspace, isolated like any service here, with no address of its own. Either made for a coding agent (Debian 12 with Node 22, given Claude Code and Alf's tools as it starts) or an empty Debian, Ubuntu or Fedora. Its `id` is its service's. It runs until it is stopped, and is kept until it is deleted unless it was given a time to go."
+   "description": "A Linux machine of your own, in a project: a container with a shell and a disk at /workspace, isolated like any service here, with no address of its own. Either made for a coding agent (Debian 12 with Node 22, given Claude Code and Orkant's tools as it starts) or an empty Debian, Ubuntu or Fedora. Its `id` is its service's. It runs until it is stopped, and is kept until it is deleted unless it was given a time to go."
   },
   {
    "name": "Notifications",
@@ -498,92 +498,14 @@
     ]
    }
   },
-  "/api/v1/projects/{project_id}/alf.toml": {
+  "/api/v1/projects/{project_id}/orkant.toml": {
    "get": {
     "tags": [
      "Projects"
     ],
-    "summary": "Get a project as alf.toml",
-    "description": "The project written out as an alf.toml file (TOML text): its services with every setting that isn't the default, their variables, volumes, scheduled commands and domains, and its databases, buckets and computers. Secrets are there by name only. Deploying the file back changes nothing.\n\nWorks with a token.",
+    "summary": "Get a project as orkant.toml",
+    "description": "The project written out as an orkant.toml file (TOML text): its services with every setting that isn't the default, their variables, volumes, scheduled commands and domains, and its databases, buckets and computers. Secrets are there by name only. Deploying the file back changes nothing.\n\nWorks with a token.",
     "operationId": "getProjectFile",
-    "parameters": [
-     {
-      "name": "project_id",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string"
-      },
-      "description": "The project's id."
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "OK.",
-      "content": {
-       "application/toml": {
-        "schema": {
-         "type": "string"
-        }
-       }
-      }
-     },
-     "401": {
-      "description": "No token, or it expired.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     },
-     "403": {
-      "description": "Not allowed: not a member of the organization, or the role isn't enough.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     },
-     "404": {
-      "description": "Not there, or not yours.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     },
-     "default": {
-      "description": "It went wrong: 409 when something is in the way, 429 after too many requests, 5xx when it's the API's fault. `code` says what.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "token": []
-     }
-    ]
-   }
-  },
-  "/api/v1/projects/{project_id}/smartalfred.toml": {
-   "get": {
-    "tags": [
-     "Projects"
-    ],
-    "summary": "Get a project as alf.toml (its first name)",
-    "description": "The same as `GET /projects/:project_id/alf.toml`, at the file's first name, smartalfred.toml.\n\nWorks with a token.",
-    "operationId": "getProjectFileOld",
     "parameters": [
      {
       "name": "project_id",
@@ -659,8 +581,8 @@
     "tags": [
      "Projects"
     ],
-    "summary": "See what of a project is in alf.toml",
-    "description": "What the alf.toml last deployed to the project has: its services, databases, buckets and computers (`things`), and each setting it says (`settings`) with the file's value, the project's, whether they differ (`changed`: changed in the dashboard since) and the line that would put the project's value in the file (`toml`). Empty for a project never deployed from one.\n\nWorks with a token.",
+    "summary": "See what of a project is in orkant.toml",
+    "description": "What the orkant.toml last deployed to the project has: its services, databases, buckets and computers (`things`), and each setting it says (`settings`) with the file's value, the project's, whether they differ (`changed`: changed in the dashboard since) and the line that would put the project's value in the file (`toml`). Empty for a project never deployed from one.\n\nWorks with a token.",
     "operationId": "getProjectFileSettings",
     "parameters": [
      {
@@ -4076,7 +3998,7 @@
      "Deployments"
     ],
     "summary": "What's wrong with a service",
-    "description": "Why it's down or slow, as far as Alf knows: its state, a failed newest deploy (with the failure's hint), crashes in the last week, running out of memory, a full or stuck volume, its error rate and slowness over the last hour, slow wakes, domains that don't work, and variable changes waiting for a deploy. Each finding is a problem or a warning, with what to do next. No findings: nothing looks wrong.\n\nWorks with a token.",
+    "description": "Why it's down or slow, as far as Orkant knows: its state, a failed newest deploy (with the failure's hint), crashes in the last week, running out of memory, a full or stuck volume, its error rate and slowness over the last hour, slow wakes, domains that don't work, and variable changes waiting for a deploy. Each finding is a problem or a warning, with what to do next. No findings: nothing looks wrong.\n\nWorks with a token.",
     "operationId": "getDiagnosis",
     "parameters": [
      {
@@ -4589,14 +4511,14 @@
      "Pushing code"
     ],
     "summary": "Start a push",
-    "description": "Plans a push and answers with the plan and the address to send the code to (`url`, the push's own key). Nothing is created or deployed until the push is completed. The body is the text of the docker-compose file the code has, or empty for a Dockerfile. With a compose file, every service in it is planned: `build:` ones are built from the pushed code, `image:` ones run that image; services the project already has get the new code (their settings stay), new ones are created. With a Dockerfile, one service is planned. With alf.toml, send both files as JSON (`{ \"config\": <alf.toml>, \"compose\": <compose file> }`) or as a form with those fields: the file's services are planned (with their settings, variables and secrets), and the databases, buckets and computers it names that the project hasn't got are made. `asks` lists the secrets it leaves to a person that have no value yet. `conflicts` lists the settings changed in the dashboard since the file last set them, which the file would change back (`file_changed`: the file says something new there too): each stays as the dashboard has it unless the completion names it in `use_file` (or `config_wins` is set). Authorization: a deploy token (`Bearer sat_…`) or a login.",
+    "description": "Plans a push and answers with the plan and the address to send the code to (`url`, the push's own key). Nothing is created or deployed until the push is completed. The body is the text of the docker-compose file the code has, or empty for a Dockerfile. With a compose file, every service in it is planned: `build:` ones are built from the pushed code, `image:` ones run that image; services the project already has get the new code (their settings stay), new ones are created. With a Dockerfile, one service is planned. With orkant.toml, send both files as JSON (`{ \"config\": <orkant.toml>, \"compose\": <compose file> }`) or as a form with those fields: the file's services are planned (with their settings, variables and secrets), and the databases, buckets and computers it names that the project hasn't got are made. `asks` lists the secrets it leaves to a person that have no value yet. `conflicts` lists the settings changed in the dashboard since the file last set them, which the file would change back (`file_changed`: the file says something new there too): each stays as the dashboard has it unless the completion names it in `use_file` (or `config_wins` is set). Authorization: a deploy token (`Bearer sat_…`) or a login.",
     "operationId": "startPush",
     "parameters": [
      {
       "name": "project",
       "in": "query",
       "required": false,
-      "description": "The project: its id, name or address part. Not needed with a token made for one project, nor when alf.toml names it.",
+      "description": "The project: its id, name or address part. Not needed with a token made for one project, nor when orkant.toml names it.",
       "schema": {
        "type": "string"
       }
@@ -4605,7 +4527,7 @@
       "name": "organization",
       "in": "query",
       "required": false,
-      "description": "The organization the project is in, for a login naming the project by its name (alf.toml's organization says it too).",
+      "description": "The organization the project is in, for a login naming the project by its name (orkant.toml's organization says it too).",
       "schema": {
        "type": "string"
       }
@@ -4614,7 +4536,7 @@
       "name": "base",
       "in": "query",
       "required": false,
-      "description": "Where alf.toml is in the code, from its root (a monorepo's app, like `apps/web`): the file's paths start there.",
+      "description": "Where orkant.toml is in the code, from its root (a monorepo's app, like `apps/web`): the file's paths start there.",
       "schema": {
        "type": "string"
       }
@@ -4781,7 +4703,7 @@
       "name": "config_wins",
       "in": "query",
       "required": false,
-      "description": "Settings changed in the dashboard since alf.toml set them go back to the file's (otherwise the dashboard's stay).",
+      "description": "Settings changed in the dashboard since orkant.toml set them go back to the file's (otherwise the dashboard's stay).",
       "schema": {
        "type": "boolean"
       }
@@ -5049,7 +4971,7 @@
      "Domains"
     ],
     "summary": "Add a domain",
-    "description": "Returns the DNS records to create at the domain's provider (`records`); the certificate follows by itself. With `prevalidate`, TXT records prove the domain and its certificate before its traffic moves: add them, wait for `active`, then switch the CNAME, with nothing unserved in between. A wildcard (`*.customer.com`) is proved with a TXT record (`_alf-challenge.customer.com`); its subdomains are then added one by one with `POST /domains/{id}/subdomains`.\n\nWorks with a token that may deploy.",
+    "description": "Returns the DNS records to create at the domain's provider (`records`); the certificate follows by itself. With `prevalidate`, TXT records prove the domain and its certificate before its traffic moves: add them, wait for `active`, then switch the CNAME, with nothing unserved in between. A wildcard (`*.customer.com`) is proved with a TXT record (`_orkant-challenge.customer.com`); its subdomains are then added one by one with `POST /domains/{id}/subdomains`.\n\nWorks with a token that may deploy.",
     "operationId": "addDomain",
     "parameters": [
      {
@@ -7248,8 +7170,8 @@
     "tags": [
      "One-click deploys"
     ],
-    "summary": "Deploy an alf.toml from a web address into a project",
-    "description": "As it was looked at: send `commit` (a file in a repository) or `sha256` (any other file) from `source`. It has to still be what's there: when its branch has moved on (a push since) or the file has changed, the answer is 409 with code `changed` and the newest `commit` or `sha256` in `details`, and nothing is deployed; look at it again first. Its code, if anything is built, is downloaded by Alf (at most 1 GB compressed) and stored as a push would. Otherwise like deploying a one-click.\n\nWorks with a token that may deploy.",
+    "summary": "Deploy an orkant.toml from a web address into a project",
+    "description": "As it was looked at: send `commit` (a file in a repository) or `sha256` (any other file) from `source`. It has to still be what's there: when its branch has moved on (a push since) or the file has changed, the answer is 409 with code `changed` and the newest `commit` or `sha256` in `details`, and nothing is deployed; look at it again first. Its code, if anything is built, is downloaded by Orkant (at most 1 GB compressed) and stored as a push would. Otherwise like deploying a one-click.\n\nWorks with a token that may deploy.",
     "operationId": "deployFromUrl",
     "parameters": [
      {
@@ -7522,7 +7444,7 @@
      "Deployments"
     ],
     "summary": "Get a version's code back",
-    "description": "The code `alf up` (or an agent) sent for the version that runs now, or for `?deployment_id=`: its archives (gzipped tar), oldest first. To put it together, for each one remove its `deleted` paths, then unpack it over what's there. `versions` lists the deployments whose code is kept: the one that runs and the newest three pushes. `alf pull` does all of it.\n\nWorks with a token.",
+    "description": "The code `orkant up` (or an agent) sent for the version that runs now, or for `?deployment_id=`: its archives (gzipped tar), oldest first. To put it together, for each one remove its `deleted` paths, then unpack it over what's there. `versions` lists the deployments whose code is kept: the one that runs and the newest three pushes. `orkant pull` does all of it.\n\nWorks with a token.",
     "operationId": "getCode",
     "parameters": [
      {
@@ -7600,7 +7522,7 @@
      "Deployments"
     ],
     "summary": "List a version's files",
-    "description": "The files of the code that was sent for the version that runs now, or for `?deployment_id=`, as `alf pull` would leave them: each one's `path`, `size` and `kind` (`file` or `link`, with its `target`), and `exec` for an executable. Up to 5,000 of them; `more` says how many past that.\n\nWorks with a token.",
+    "description": "The files of the code that was sent for the version that runs now, or for `?deployment_id=`, as `orkant pull` would leave them: each one's `path`, `size` and `kind` (`file` or `link`, with its `target`), and `exec` for an executable. Up to 5,000 of them; `more` says how many past that.\n\nWorks with a token.",
     "operationId": "listCodeFiles",
     "parameters": [
      {
@@ -7697,7 +7619,7 @@
      "Deployments"
     ],
     "summary": "Read one of a version's files",
-    "description": "`content` is the file as text (`encoding: utf-8`) or, for anything that isn't text, base64. A link has its `target` instead. A file over 512 KB has an `error` and no content: `alf pull` downloads it.\n\nWorks with a token.",
+    "description": "`content` is the file as text (`encoding: utf-8`) or, for anything that isn't text, base64. A link has its `target` instead. A file over 512 KB has an `error` and no content: `orkant pull` downloads it.\n\nWorks with a token.",
     "operationId": "getCodeFile",
     "parameters": [
      {
@@ -8611,7 +8533,7 @@
      "Services"
     ],
     "summary": "Make a copy, or get the one there is",
-    "description": "Safe to repeat. The key is yours to choose, such as a user's id: 1 to 128 letters, digits, dots, dashes and underscores. It shows in logs, so not an email address. Nothing runs yet: a copy starts with its first request, which one of the project's services sends to the service's name with the header `Alf-Copy: <key>`. With `always_on: true` it starts at once, never sleeps and comes back when it ends; `false` lets it sleep, and `null` goes by its service. 409 when there are as many as `max_copies` allows, or as many always on as `max_awake`.\n\nWorks with a token that may deploy.",
+    "description": "Safe to repeat. The key is yours to choose, such as a user's id: 1 to 128 letters, digits, dots, dashes and underscores. It shows in logs, so not an email address. Nothing runs yet: a copy starts with its first request, which one of the project's services sends to the service's name with the header `Orkant-Copy: <key>`. With `always_on: true` it starts at once, never sleeps and comes back when it ends; `false` lets it sleep, and `null` goes by its service. 409 when there are as many as `max_copies` allows, or as many always on as `max_awake`.\n\nWorks with a token that may deploy.",
     "operationId": "putCopy",
     "parameters": [
      {
@@ -11711,7 +11633,7 @@
      "Computers"
     ],
     "summary": "Make a computer",
-    "description": "In the project `project_id` names, or a new project of its own when it is left out. `system`: `claude` (the default) is Debian 12 with Node 22, which the dashboard gives Claude Code and Alf's tools once it runs (`setup` says it is still to do); `debian`, `ubuntu` and `fedora` are the stock systems and nothing else. It runs until it is stopped, so what is left working in it carries on, and it is kept until it is deleted unless `ttl_hours` gives it a time to go.\n\nWorks with a token that may deploy.",
+    "description": "In the project `project_id` names, or a new project of its own when it is left out. `system`: `claude` (the default) is Debian 12 with Node 22, which the dashboard gives Claude Code and Orkant's tools once it runs (`setup` says it is still to do); `debian`, `ubuntu` and `fedora` are the stock systems and nothing else. It runs until it is stopped, so what is left working in it carries on, and it is kept until it is deleted unless `ttl_hours` gives it a time to go.\n\nWorks with a token that may deploy.",
     "operationId": "createComputer",
     "parameters": [
      {
@@ -12582,7 +12504,7 @@
      "Computers"
     ],
     "summary": "Share one of a computer's ports, or stop sharing it",
-    "description": "A shared port gets an address of its own, `https://{computer's address}--{port}.smartalfred.com`, that goes to that port inside the computer — a server listening only on localhost included. It's for the organization's people only, signed in, unless `public` is true: then anyone with the address can reach it. The same as `computer share 3000` in the computer's terminal. Nothing in the computer is restarted.\n\nWorks with a token that may deploy.",
+    "description": "A shared port gets an address of its own, `https://{computer's address}--{port}.orkant.dev`, that goes to that port inside the computer — a server listening only on localhost included. It's for the organization's people only, signed in, unless `public` is true: then anyone with the address can reach it. The same as `computer share 3000` in the computer's terminal. Nothing in the computer is restarted.\n\nWorks with a token that may deploy.",
     "operationId": "shareComputerPort",
     "parameters": [
      {
@@ -14173,7 +14095,7 @@
        "string",
        "null"
       ],
-      "description": "A person's name or an agent token's name; null when Alf did it on its own."
+      "description": "A person's name or an agent token's name; null when Orkant did it on its own."
      },
      "by_agent": {
       "type": "boolean"
@@ -14292,10 +14214,7 @@
         "type": "string"
        },
        "value": {
-        "type": "string",
-        "enum": [
-         "domains.smartalfred.com"
-        ]
+        "type": "string"
        }
       },
       "required": [
@@ -14392,7 +14311,7 @@
      },
      "short": {
       "type": "boolean",
-      "description": "A short name under Alf's own domain, from when one could be picked: there are no records to create."
+      "description": "A short name under Orkant's own domain, from when one could be picked: there are no records to create."
      }
     },
     "required": [
@@ -15200,7 +15119,7 @@
        "claude",
        null
       ],
-      "description": "'claude': Claude Code is still to be installed in it and connected (`alf computer setup`)."
+      "description": "'claude': Claude Code is still to be installed in it and connected (`orkant computer setup`)."
      },
      "state": {
       "type": "string"
@@ -15266,7 +15185,7 @@
      },
      "tools_connected": {
       "type": "boolean",
-      "description": "An agent in it has been given Alf's tools: its token is one of the computer's secrets."
+      "description": "An agent in it has been given Orkant's tools: its token is one of the computer's secrets."
      },
      "machine": {
       "anyOf": [
@@ -15316,7 +15235,7 @@
        "state",
        "exit_code"
       ],
-      "description": "Its install (alf.toml `install`), run once the first time it starts, and how that went; null: it has none. Its output is in its logs, each line starting [install]."
+      "description": "Its install (orkant.toml `install`), run once the first time it starts, and how that went; null: it has none. Its output is in its logs, each line starting [install]."
      },
      "system_disk": {
       "type": [
@@ -17823,10 +17742,7 @@
         "type": "string"
        },
        "value": {
-        "type": "string",
-        "enum": [
-         "domains.smartalfred.com"
-        ]
+        "type": "string"
        }
       },
       "required": [
@@ -17923,7 +17839,7 @@
      },
      "short": {
       "type": "boolean",
-      "description": "A short name under Alf's own domain, from when one could be picked: there are no records to create."
+      "description": "A short name under Orkant's own domain, from when one could be picked: there are no records to create."
      }
     },
     "required": [
@@ -21247,7 +21163,7 @@
      },
      "official": {
       "type": "boolean",
-      "description": "Alf's own: the catalog organization's."
+      "description": "Orkant's own: the catalog organization's."
      },
      "visibility": {
       "type": "string",
@@ -21687,7 +21603,7 @@
        "key",
        "value"
       ],
-      "description": "Where alf.toml says it, and the dashboard's value as the file writes it (\"\" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes."
+      "description": "Where orkant.toml says it, and the dashboard's value as the file writes it (\"\" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes."
      }
     },
     "required": [
@@ -21719,7 +21635,7 @@
      },
      "file_name": {
       "type": "string",
-      "description": "The file's name, like alf.toml."
+      "description": "The file's name, like orkant.toml."
      }
     },
     "required": [
@@ -22431,7 +22347,7 @@
         "secret"
        ]
       },
-      "description": "Secrets alf.toml leaves to a person (\"ask\") that have no value yet: they may come with the completion ({ secrets: { service: { NAME: value } } })."
+      "description": "Secrets orkant.toml leaves to a person (\"ask\") that have no value yet: they may come with the completion ({ secrets: { service: { NAME: value } } })."
      },
      "file": {
       "type": "boolean"
@@ -22441,7 +22357,7 @@
       "items": {
        "$ref": "#/components/schemas/PushConflict"
       },
-      "description": "Settings changed in the dashboard since alf.toml set them, that the file would change back. Each stays as the dashboard has it unless the completion lists it in { use_file: [key] } (or the push was started with config_wins: then the file's win)."
+      "description": "Settings changed in the dashboard since orkant.toml set them, that the file would change back. Each stays as the dashboard has it unless the completion lists it in { use_file: [key] } (or the push was started with config_wins: then the file's win)."
      },
      "config_wins": {
       "type": "boolean"
@@ -22535,7 +22451,7 @@
        "key",
        "value"
       ],
-      "description": "Where alf.toml says it, and the dashboard's value as the file writes it (\"\" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes."
+      "description": "Where orkant.toml says it, and the dashboard's value as the file writes it (\"\" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes."
      },
      "file_changed": {
       "type": "boolean",
@@ -25197,7 +25113,7 @@
     "properties": {
      "config": {
       "type": "string",
-      "description": "alf.toml, as text"
+      "description": "orkant.toml, as text"
      },
      "compose": {
       "type": "string",
@@ -25345,7 +25261,7 @@
      },
      "official": {
       "type": "boolean",
-      "description": "Alf's own: the catalog organization's."
+      "description": "Orkant's own: the catalog organization's."
      },
      "visibility": {
       "type": "string",
@@ -25449,7 +25365,7 @@
      },
      "dedicated_ip": {
       "type": "boolean",
-      "description": "It comes with an address of its own (alf.toml dedicated_ip), billed while it's held. Absent in one-clicks saved before there were any."
+      "description": "It comes with an address of its own (orkant.toml dedicated_ip), billed while it's held. Absent in one-clicks saved before there were any."
      },
      "memory_mb": {
       "type": "integer",
@@ -25779,7 +25695,7 @@
       "items": {
        "type": "string"
       },
-      "description": "Each rule in a few words, as `alf rules` and a deploy's plan say it."
+      "description": "Each rule in a few words, as `orkant rules` and a deploy's plan say it."
      },
      "version": {
       "type": "string",

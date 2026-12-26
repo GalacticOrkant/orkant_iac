@@ -33,7 +33,7 @@ class ActivityItem(TypedDict):
     at: str
     kind: Literal["change", "failed", "live", "deploy"]
     who: str | None
-    """A person's name or an agent token's name; null when Alf did it on its own."""
+    """A person's name or an agent token's name; null when Orkant did it on its own."""
     by_agent: bool
     action: str | None
     """For a change: the route a person used ("PATCH /services/:service_id") or an agent's tool ("set_variables")."""
@@ -54,7 +54,7 @@ class AddSubdomainRequest(TypedDict):
 class AddSubdomainResultRecord(TypedDict):
     type: str
     name: str
-    value: Literal["domains.smartalfred.com"]
+    value: str
 
 
 class AddSubdomainResultDns(TypedDict):
@@ -83,7 +83,7 @@ class AddSubdomainResult(TypedDict):
     parent_id: str | None
     """A subdomain of a wildcard: the wildcard's id."""
     short: bool
-    """A short name under Alf's own domain, from when one could be picked: there are no records to create."""
+    """A short name under Orkant's own domain, from when one could be picked: there are no records to create."""
 
 
 class AddVolumeRequest(TypedDict):
@@ -258,7 +258,7 @@ class ComputerProject(TypedDict):
 
 
 class ComputerInstall(TypedDict):
-    """Its install (alf.toml `install`), run once the first time it starts, and how that went; null: it has none. Its output is in its logs, each line starting [install]."""
+    """Its install (orkant.toml `install`), run once the first time it starts, and how that went; null: it has none. Its output is in its logs, each line starting [install]."""
 
     state: Literal["failed", "done", "installing"]
     exit_code: int | None
@@ -283,7 +283,7 @@ class Computer(TypedDict):
     """What the machine is, in words."""
     image: str
     setup: Literal["claude"] | None
-    """'claude': Claude Code is still to be installed in it and connected (`alf computer setup`)."""
+    """'claude': Claude Code is still to be installed in it and connected (`orkant computer setup`)."""
     state: str
     stopped: bool
     restarting: bool
@@ -304,7 +304,7 @@ class Computer(TypedDict):
     share_ports: bool
     """Every port something listens on is shared, without asking."""
     tools_connected: bool
-    """An agent in it has been given Alf's tools: its token is one of the computer's secrets."""
+    """An agent in it has been given Orkant's tools: its token is one of the computer's secrets."""
     machine: MachineState | None
     """How the machine in it is, as its server last said (server/internal/box/machine.go): its own user (dev, once it can use sudo), its SSH server, Docker, and its startup commands. null: not said yet — or, on a computer started before this existed, not until it is restarted once."""
     machines: bool
@@ -312,7 +312,7 @@ class Computer(TypedDict):
     startup: list[StartupCommand]
     """What it starts when it starts."""
     install: ComputerInstall | None
-    """Its install (alf.toml `install`), run once the first time it starts, and how that went; null: it has none. Its output is in its logs, each line starting [install]."""
+    """Its install (orkant.toml `install`), run once the first time it starts, and how that went; null: it has none. Its output is in its logs, each line starting [install]."""
     system_disk: ComputerSystemDisk | None
     """What it holds outside its workspace (packages, Docker's images), and its disk's size, which that and /workspace share."""
     service: Service
@@ -813,7 +813,7 @@ class DnsRecord(TypedDict):
 class DomainRecord(TypedDict):
     type: str
     name: str
-    value: Literal["domains.smartalfred.com"]
+    value: str
 
 
 class DomainDns(TypedDict):
@@ -841,7 +841,7 @@ class Domain(TypedDict):
     parent_id: str | None
     """A subdomain of a wildcard: the wildcard's id."""
     short: bool
-    """A short name under Alf's own domain, from when one could be picked: there are no records to create."""
+    """A short name under Orkant's own domain, from when one could be picked: there are no records to create."""
 
 
 class DuplicateComputerRequest(TypedDict):
@@ -1625,7 +1625,7 @@ class OwnTemplate(TypedDict):
     """What it is and what people use it for, in Markdown: its README."""
     owner: OwnTemplateOwner
     official: bool
-    """Alf's own: the catalog organization's."""
+    """Orkant's own: the catalog organization's."""
     visibility: Literal["public", "private"]
     verified: bool
     pictures: list[TemplatePicture]
@@ -1704,7 +1704,7 @@ class ProjectDetails(TypedDict):
 
 
 class ProjectFileSettingToml(TypedDict):
-    """Where alf.toml says it, and the dashboard's value as the file writes it ("" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes."""
+    """Where orkant.toml says it, and the dashboard's value as the file writes it ("" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes."""
 
     table: str
     key: str
@@ -1723,7 +1723,7 @@ class ProjectFileSetting(TypedDict):
     label: str
     dashboard: str
     toml: ProjectFileSettingToml
-    """Where alf.toml says it, and the dashboard's value as the file writes it ("" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes."""
+    """Where orkant.toml says it, and the dashboard's value as the file writes it ("" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes."""
 
 
 class ProjectFileThing(TypedDict):
@@ -1731,7 +1731,7 @@ class ProjectFileThing(TypedDict):
     name: str
     """Its address part (a bucket's name)."""
     file_name: str
-    """The file's name, like alf.toml."""
+    """The file's name, like orkant.toml."""
 
 
 class ProjectListItemEnvironmentsItem(TypedDict):
@@ -1913,10 +1913,10 @@ class Push(TypedDict):
     max_size: int
     plan: list[PushPlanItem]
     asks: list[PushAsksItem]
-    """Secrets alf.toml leaves to a person ("ask") that have no value yet: they may come with the completion ({ secrets: { service: { NAME: value } } })."""
+    """Secrets orkant.toml leaves to a person ("ask") that have no value yet: they may come with the completion ({ secrets: { service: { NAME: value } } })."""
     file: bool
     conflicts: list[PushConflict]
-    """Settings changed in the dashboard since alf.toml set them, that the file would change back. Each stays as the dashboard has it unless the completion lists it in { use_file: [key] } (or the push was started with config_wins: then the file's win)."""
+    """Settings changed in the dashboard since orkant.toml set them, that the file would change back. Each stays as the dashboard has it unless the completion lists it in { use_file: [key] } (or the push was started with config_wins: then the file's win)."""
     config_wins: bool
     cost: PushCost | None
     """What it may cost, when something's new or resized: billed by use, so a ceiling."""
@@ -1924,7 +1924,7 @@ class Push(TypedDict):
 
 
 class PushConflictToml(TypedDict):
-    """Where alf.toml says it, and the dashboard's value as the file writes it ("" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes."""
+    """Where orkant.toml says it, and the dashboard's value as the file writes it ("" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes."""
 
     table: str
     key: str
@@ -1940,7 +1940,7 @@ class PushConflict(TypedDict):
     """Each side's value, in words."""
     dashboard: str
     toml: PushConflictToml
-    """Where alf.toml says it, and the dashboard's value as the file writes it ("" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes."""
+    """Where orkant.toml says it, and the dashboard's value as the file writes it ("" when the dashboard has none, so the line goes). A scheduled command's table is services.web.cron#name (the [[services.web.cron]] of that name); with no key, the whole of it goes."""
     file_changed: NotRequired[bool]
     """The file says something else than it last set: it was changed too, not only the dashboard."""
 
@@ -2564,7 +2564,7 @@ class Snapshot(TypedDict):
 
 class StartPushRequest(TypedDict):
     config: NotRequired[str]
-    """alf.toml, as text"""
+    """orkant.toml, as text"""
     compose: NotRequired[str]
     """The docker-compose file, as text"""
     manifest: NotRequired[dict[str, str]]
@@ -2616,7 +2616,7 @@ class Template(TypedDict):
     """What it is and what people use it for, in Markdown: its README."""
     owner: TemplateOwner
     official: bool
-    """Alf's own: the catalog organization's."""
+    """Orkant's own: the catalog organization's."""
     visibility: Literal["public", "private"]
     verified: bool
     pictures: list[TemplatePicture]
@@ -2641,7 +2641,7 @@ class TemplatePart(TypedDict):
     port: int | None
     volumes: float
     dedicated_ip: NotRequired[bool]
-    """It comes with an address of its own (alf.toml dedicated_ip), billed while it's held. Absent in one-clicks saved before there were any."""
+    """It comes with an address of its own (orkant.toml dedicated_ip), billed while it's held. Absent in one-clicks saved before there were any."""
     memory_mb: NotRequired[int]
     """Its size (MB of memory), for what runs in containers: an app (not a static site), a database, a computer. Its page shows it, and what a month of it costs (lib/pricing.ts)."""
     disk_gb: NotRequired[int]
@@ -2725,7 +2725,7 @@ class TrafficRuleHits(TypedDict):
 class TrafficRules(TypedDict):
     rules: list[TrafficRule]
     in_words: list[str]
-    """Each rule in a few words, as `alf rules` and a deploy's plan say it."""
+    """Each rule in a few words, as `orkant rules` and a deploy's plan say it."""
     version: str
     """Send it back when saving: refused if someone saved in between."""
     you: RequestCaller | None

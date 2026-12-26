@@ -1,8 +1,8 @@
 import { Api } from "./api.js";
 import { Tools } from "./tools.js";
-import { AlfError, Transport, type AlfOptions, type RequestOptions } from "./transport.js";
+import { OrkantError, Transport, type OrkantOptions, type RequestOptions } from "./transport.js";
 
-export { AlfError, type AlfOptions, type RequestOptions };
+export { OrkantError, type OrkantOptions, type RequestOptions };
 export type * from "./types.js";
 export type * as ToolInputs from "./tool-inputs.js";
 
@@ -18,7 +18,7 @@ export interface FinishedDeployment {
 }
 
 /** A deployment that failed: `deployment.log_tail` has the end of its log. */
-export class DeploymentFailedError extends AlfError {
+export class DeploymentFailedError extends OrkantError {
   override name = "DeploymentFailedError";
   readonly deployment: FinishedDeployment;
   constructor(deployment: FinishedDeployment) {
@@ -28,27 +28,27 @@ export class DeploymentFailedError extends AlfError {
 }
 
 /**
- * Alf from code. Each endpoint of the REST API is a method (`alf.createService(…)`), with types;
- * each tool of the MCP server is one of `alf.tools` (`alf.tools.createService(…)`).
+ * Orkant from code. Each endpoint of the REST API is a method (`orkant.createService(…)`), with types;
+ * each tool of the MCP server is one of `orkant.tools` (`orkant.tools.createService(…)`).
  */
-export class Alf extends Api {
+export class Orkant extends Api {
   readonly tools: Tools;
 
-  constructor(options: AlfOptions = {}) {
+  constructor(options: OrkantOptions = {}) {
     super(new Transport(options));
     this.tools = new Tools(this.transport);
   }
 
   /**
    * Waits until a deployment is live (or, for a candidate, ready to promote; or replaced by a newer
-   * one: see `status`). Throws DeploymentFailedError when it fails, and an AlfError with code
+   * one: see `status`). Throws DeploymentFailedError when it fails, and an OrkantError with code
    * `timeout` when it isn't done in time (default 15 minutes).
    */
   async waitForDeployment(deployment_id: string, { timeoutMs = 15 * 60_000, signal }: { timeoutMs?: number; signal?: AbortSignal } = {}): Promise<FinishedDeployment> {
     const end = Date.now() + timeoutMs;
     for (;;) {
       const left = Math.ceil((end - Date.now()) / 1000);
-      if (left <= 0) throw new AlfError(`Deployment ${deployment_id} isn't done after ${timeoutMs / 1000} s`, { code: "timeout" });
+      if (left <= 0) throw new OrkantError(`Deployment ${deployment_id} isn't done after ${timeoutMs / 1000} s`, { code: "timeout" });
       const d = await this.tools.waitForDeployment<FinishedDeployment>({ deployment_id, timeout_s: Math.min(left, 50) }, { signal });
       if (d.status === "failed") throw new DeploymentFailedError(d);
       if (d.done) return d;

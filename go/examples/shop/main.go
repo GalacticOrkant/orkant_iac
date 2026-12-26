@@ -1,5 +1,5 @@
 // A project with a web service and a Postgres. Safe to run again: it uses what's already there.
-// Run it with ALF_TOKEN set to a token that may deploy.
+// Run it with ORKANT_TOKEN set to a token that may deploy.
 package main
 
 import (
@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"log"
 
-	alf "github.com/SmartAlfred/iac/go"
+	orkant "github.com/SmartAlfred/iac/go"
 )
 
 func main() {
@@ -18,7 +18,7 @@ func main() {
 }
 
 func run(ctx context.Context) error {
-	client, err := alf.New()
+	client, err := orkant.New()
 	if err != nil {
 		return err
 	}
@@ -43,11 +43,11 @@ func run(ctx context.Context) error {
 	}
 
 	if services["web"] == "" {
-		web, err := client.CreateService(ctx, projectID, alf.CreateServiceRequest{
+		web, err := client.CreateService(ctx, projectID, orkant.CreateServiceRequest{
 			Name:   "web",
-			Image:  alf.Set("nginx:1.27"),
-			Port:   alf.Set(80),
-			Public: alf.Set(true),
+			Image:  orkant.Set("nginx:1.27"),
+			Port:   orkant.Set(80),
+			Public: orkant.Set(true),
 		})
 		if err != nil {
 			return err
@@ -60,11 +60,11 @@ func run(ctx context.Context) error {
 		}
 	}
 	if services["postgres"] == "" {
-		db, err := client.CreateDatabase(ctx, projectID, alf.CreateDatabaseRequest{Engine: "postgres", Name: alf.Set("postgres")})
+		db, err := client.CreateDatabase(ctx, projectID, orkant.CreateDatabaseRequest{Engine: "postgres", Name: orkant.Set("postgres")})
 		if err != nil {
 			return err
 		}
-		if _, err := client.Tools.ConnectDatabase(ctx, alf.ConnectDatabaseInput{DatabaseID: db.ID, ServiceID: services["web"]}); err != nil {
+		if _, err := client.Tools.ConnectDatabase(ctx, orkant.ConnectDatabaseInput{DatabaseID: db.ID, ServiceID: services["web"]}); err != nil {
 			return err
 		}
 	}
@@ -80,7 +80,7 @@ func run(ctx context.Context) error {
 }
 
 // project is the id of the project with this name, made if it isn't there.
-func project(ctx context.Context, client *alf.Client, organizationID, name string) (string, error) {
+func project(ctx context.Context, client *orkant.Client, organizationID, name string) (string, error) {
 	projects, err := client.ListProjects(ctx, organizationID)
 	if err != nil {
 		return "", err
@@ -90,7 +90,7 @@ func project(ctx context.Context, client *alf.Client, organizationID, name strin
 			return p.ID, nil
 		}
 	}
-	made, err := client.CreateProject(ctx, organizationID, alf.CreateProjectRequest{Name: alf.Set(name)})
+	made, err := client.CreateProject(ctx, organizationID, orkant.CreateProjectRequest{Name: orkant.Set(name)})
 	if err != nil {
 		return "", err
 	}

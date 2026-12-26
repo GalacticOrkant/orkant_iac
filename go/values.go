@@ -1,4 +1,4 @@
-package alf
+package orkant
 
 import (
 	"bytes"
@@ -15,7 +15,7 @@ type Opt[T any] struct {
 // Set is a setting with a value.
 func Set[T any](value T) Opt[T] { return Opt[T]{value: value, state: 2} }
 
-// Null clears a setting: Port: alf.Null[int]().
+// Null clears a setting: Port: orkant.Null[int]().
 func Null[T any]() Opt[T] { return Opt[T]{state: 1} }
 
 // Get is the value, and whether there is one.

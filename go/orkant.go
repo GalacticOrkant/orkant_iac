@@ -1,16 +1,16 @@
-// Package alf runs Alf (https://runalf.com) projects from code: services, databases, buckets,
+// Package orkant runs Orkant (https://orkant.com) projects from code: services, databases, buckets,
 // domains, computers, environments and deployments.
 //
 // Each endpoint of the REST API is a method of [Client], with types; each tool of the MCP server
 // is one of Client.Tools.
 //
-//	client, err := alf.New() // reads ALF_TOKEN
-//	web, err := client.CreateService(ctx, projectID, alf.CreateServiceRequest{
+//	client, err := orkant.New() // reads ORKANT_TOKEN
+//	web, err := client.CreateService(ctx, projectID, orkant.CreateServiceRequest{
 //		Name:  "web",
-//		Image: alf.Set("nginx:1.27"),
-//		Port:  alf.Set(80),
+//		Image: orkant.Set("nginx:1.27"),
+//		Port:  orkant.Set(80),
 //	})
-package alf
+package orkant
 
 import (
 	"context"
@@ -23,9 +23,9 @@ import (
 	"time"
 )
 
-// Client is Alf from code. Make one with [New]. It may be used by several goroutines at once.
+// Client is Orkant from code. Make one with [New]. It may be used by several goroutines at once.
 type Client struct {
-	// Tools has every tool of Alf's MCP server.
+	// Tools has every tool of Orkant's MCP server.
 	Tools *Tools
 
 	transport *transport
@@ -34,12 +34,12 @@ type Client struct {
 // Option changes how a [Client] works.
 type Option func(*transport)
 
-// WithToken uses this token (sat_…, from Settings → Tokens) instead of the ALF_TOKEN environment
+// WithToken uses this token (sat_…, from Settings → Tokens) instead of the ORKANT_TOKEN environment
 // variable.
 func WithToken(token string) Option { return func(t *transport) { t.token = token } }
 
-// WithBaseURL uses another address than the ALF_API_URL environment variable or
-// https://api.runalf.com.
+// WithBaseURL uses another address than the ORKANT_API_URL environment variable or
+// https://api.orkant.com.
 func WithBaseURL(url string) Option { return func(t *transport) { t.base = url } }
 
 // WithTimeout is how long one request may take. Default 2 minutes.
@@ -51,18 +51,18 @@ func WithMaxRetries(n int) Option { return func(t *transport) { t.maxRetries = n
 // WithHTTPClient sends requests with this client, for a proxy or for tests.
 func WithHTTPClient(c *http.Client) Option { return func(t *transport) { t.http = c } }
 
-// New makes a client. Without [WithToken] it takes the token from the ALF_TOKEN environment
+// New makes a client. Without [WithToken] it takes the token from the ORKANT_TOKEN environment
 // variable, and fails when there is none.
 func New(options ...Option) (*Client, error) {
-	t := &transport{token: os.Getenv("ALF_TOKEN"), base: os.Getenv("ALF_API_URL"), timeout: 2 * time.Minute, maxRetries: 2, http: http.DefaultClient}
+	t := &transport{token: os.Getenv("ORKANT_TOKEN"), base: os.Getenv("ORKANT_API_URL"), timeout: 2 * time.Minute, maxRetries: 2, http: http.DefaultClient}
 	for _, o := range options {
 		o(t)
 	}
 	if t.token == "" {
-		return nil, &Error{Code: "no_token", Message: "No token: pass WithToken or set ALF_TOKEN"}
+		return nil, &Error{Code: "no_token", Message: "No token: pass WithToken or set ORKANT_TOKEN"}
 	}
 	if t.base == "" {
-		t.base = "https://api.runalf.com"
+		t.base = "https://api.orkant.com"
 	}
 	t.base = strings.TrimRight(t.base, "/")
 	return &Client{Tools: &Tools{transport: t}, transport: t}, nil
@@ -83,7 +83,7 @@ type Error struct {
 	cause error
 }
 
-func (e *Error) Error() string { return "alf: " + e.Message }
+func (e *Error) Error() string { return "orkant: " + e.Message }
 
 // Unwrap is what caused it, such as [context.Canceled].
 func (e *Error) Unwrap() error { return e.cause }
