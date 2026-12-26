@@ -1,4 +1,4 @@
-"""Orkant from code: https://github.com/SmartAlfred/iac"""
+"""Orkant from code: https://github.com/SmartAlfred/orkant_iac"""
 
 from __future__ import annotations
 

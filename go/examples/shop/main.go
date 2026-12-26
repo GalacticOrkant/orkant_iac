@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"log"
 
-	orkant "github.com/SmartAlfred/iac/go"
+	orkant "github.com/SmartAlfred/orkant_iac/go"
 )
 
 func main() {

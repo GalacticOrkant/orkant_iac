@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	orkant "github.com/SmartAlfred/iac/go"
+	orkant "github.com/SmartAlfred/orkant_iac/go"
 )
 
 type sent struct{ method, uri, body, auth string }

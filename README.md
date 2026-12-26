@@ -7,13 +7,13 @@ Run your [Orkant](https://orkant.com) projects from code: services, databases, b
 **TypeScript** (Node 20.3 or newer)
 
 ```bash
-npm install https://github.com/SmartAlfred/iac/releases/download/v0.7.0/orkant_iac-0.7.0.tgz
+npm install https://github.com/SmartAlfred/orkant_iac/releases/download/v0.7.0/orkant_iac-0.7.0.tgz
 ```
 
 **Python** (3.10 or newer)
 
 ```bash
-pip install https://github.com/SmartAlfred/iac/releases/download/v0.7.0/orkant_iac-0.7.0-py3-none-any.whl
+pip install https://github.com/SmartAlfred/orkant_iac/releases/download/v0.7.0/orkant_iac-0.7.0-py3-none-any.whl
 ```
 
 With uv: `uv add` and the same address.
@@ -21,7 +21,7 @@ With uv: `uv add` and the same address.
 **Go** (1.24 or newer)
 
 ```bash
-go get github.com/SmartAlfred/iac/go@v0.7.0
+go get github.com/SmartAlfred/orkant_iac/go@v0.7.0
 ```
 
 Then make a token in the dashboard under [Settings → Tokens](https://orkant.com/app/settings#tokens), and set it:
@@ -59,7 +59,7 @@ print(live["url"])
 ```
 
 ```go
-import orkant "github.com/SmartAlfred/iac/go"
+import orkant "github.com/SmartAlfred/orkant_iac/go"
 
 client, err := orkant.New()
 token, err := client.GetToken(ctx)
